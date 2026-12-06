@@ -12,6 +12,18 @@ Pazarcık'a özel her şey `Modules/Kktc` modülünde ve `mobile/` klasöründe;
 | Mobil uygulama (Expo, Android APK / iOS) | `mobile/` |
 | Testler | `tests/Feature/KktcApiTest.php` |
 
+## Marka
+
+| Token | Açık tema | Koyu tema |
+| --- | --- | --- |
+| Vurgu (bakır) | `#B4531F`, üzerinde beyaz yazı (kontrast 5,0) | `#E8875A`, üzerinde koyu yazı (kontrast 7,2) |
+| Vurgu, basılı | `#8F3D14` | `#F0A27A` |
+| Vurgu, yumuşak zemin | `#FBEFE8` | `#2D1A10` |
+
+Bakır, Lefke'nin maden geçmişine gönderme. Geri kalan her şey OpenClassify'ın Apple tarzı nötr gri skalası; vurgu rengi
+yalnızca ana eylemlerde (Mesaj gönder, Yayınla, Kabul et), seçili sekmede ve okunmamış rozetlerinde kullanılıyor.
+Web: `resources/css/base/tokens.css`. Mobil: `mobile/src/lib/theme.ts`. Simgeler geçici "p" monogramı.
+
 ## Yerelde çalıştırma
 
 ```bash

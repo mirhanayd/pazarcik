@@ -790,6 +790,8 @@ class PanelQuickListingForm extends Component
             'description',
             'selectedCountryId',
             'selectedCityId',
+            'selectedDistrictId',
+            'selectedNeighborhoodId',
         ], true))) {
             return 3;
         }
