@@ -81,13 +81,40 @@
         <section class="card">
             <div class="card__head"><h2 class="card__title">{{ __('panel::messages.location') }}</h2></div>
             <div class="card__body">
+                @php($kktcTree = \Modules\Kktc\Support\KktcLocations::tree())
+                @php($selectedDistrict = (int) old('district_id', $listing->getAttribute('district_id')))
+                @php($selectedNeighborhood = (int) old('neighborhood_id', $listing->getAttribute('neighborhood_id')))
                 <div class="field">
-                    <label class="field__label" for="country">{{ __('site::messages.country') }}</label>
-                    <input id="country" type="text" name="country" value="{{ old('country', $listing->getAttribute('country')) }}" class="input">
+                    <label class="field__label" for="district_id">{{ __('kktc::web.village') }}</label>
+                    <select id="district_id" name="district_id" class="select" required>
+                        <option value="">{{ __('kktc::web.choose') }}</option>
+                        @foreach($kktcTree as $city)
+                            <optgroup label="{{ $city['name'] }}">
+                                @foreach($city['districts'] as $district)
+                                    <option value="{{ $district['id'] }}" @selected($selectedDistrict === $district['id'])>{{ $district['name'] }}</option>
+                                @endforeach
+                            </optgroup>
+                        @endforeach
+                    </select>
+                    @error('district_id')<p class="field__error">{{ $message }}</p>@enderror
                 </div>
                 <div class="field">
-                    <label class="field__label" for="city">{{ __('site::messages.city') }}</label>
-                    <input id="city" type="text" name="city" value="{{ old('city', $listing->getAttribute('city')) }}" class="input">
+                    <label class="field__label" for="neighborhood_id">{{ __('kktc::web.neighborhood') }}</label>
+                    <select id="neighborhood_id" name="neighborhood_id" class="select">
+                        <option value="">{{ __('kktc::web.optional') }}</option>
+                        @foreach($kktcTree as $city)
+                            @foreach($city['districts'] as $district)
+                                @if($district['neighborhoods'] !== [])
+                                    <optgroup label="{{ $district['name'] }}">
+                                        @foreach($district['neighborhoods'] as $neighborhood)
+                                            <option value="{{ $neighborhood['id'] }}" @selected($selectedNeighborhood === $neighborhood['id'])>{{ $neighborhood['name'] }}</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
+                            @endforeach
+                        @endforeach
+                    </select>
+                    @error('neighborhood_id')<p class="field__error">{{ $message }}</p>@enderror
                 </div>
             </div>
         </section>

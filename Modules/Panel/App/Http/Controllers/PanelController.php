@@ -7,7 +7,9 @@ namespace Modules\Panel\App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Modules\Kktc\Support\KktcLocations;
 use Modules\Listing\Models\Listing;
 use Modules\Listing\Support\ListingCustomFieldSchemaBuilder;
 use Modules\Listing\Support\ListingPanelHelper;
@@ -80,9 +82,19 @@ class PanelController extends Controller
     {
         $listing->assertOwnedBy($request->user());
 
-        $listing->updateFromPanel($request->validated() + [
+        $location = KktcLocations::resolve(
+            (int) $request->validated('district_id'),
+            $request->validated('neighborhood_id') !== null ? (int) $request->validated('neighborhood_id') : null,
+        );
+
+        if ($location === null) {
+            throw ValidationException::withMessages(['district_id' => [__('kktc::api.invalid_location')]]);
+        }
+
+        $listing->updateFromPanel($request->safe()->except(['district_id', 'neighborhood_id']) + [
             'currency' => $listing->currency ?: ListingPanelHelper::defaultCurrency(),
         ]);
+        $listing->forceFill($location)->save();
 
         return redirect()
             ->route('panel.listings.edit', $listing)

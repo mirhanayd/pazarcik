@@ -50,6 +50,41 @@ class KktcLocations
         });
     }
 
+    public static function districtsForCity(int $cityId): array
+    {
+        $city = collect(self::tree())->firstWhere('id', $cityId);
+
+        return is_array($city)
+            ? array_map(static fn (array $district): array => ['id' => $district['id'], 'name' => $district['name']], $city['districts'])
+            : [];
+    }
+
+    public static function adminDistrictOptions(): array
+    {
+        return collect(self::tree())
+            ->mapWithKeys(static fn (array $city): array => [
+                $city['name'] => collect($city['districts'])->mapWithKeys(static fn (array $district): array => [$district['id'] => $district['name']])->all(),
+            ])
+            ->all();
+    }
+
+    public static function neighborhoodOptions(mixed $districtId): array
+    {
+        if (! is_numeric($districtId)) {
+            return [];
+        }
+
+        foreach (self::tree() as $city) {
+            foreach ($city['districts'] as $district) {
+                if ($district['id'] === (int) $districtId) {
+                    return collect($district['neighborhoods'])->pluck('name', 'id')->all();
+                }
+            }
+        }
+
+        return [];
+    }
+
     public static function forget(): void
     {
         Cache::forget(self::CACHE_KEY);

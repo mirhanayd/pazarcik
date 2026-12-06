@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Validation\Rule;
+use Modules\Kktc\Support\KktcModeration;
 use Modules\Listing\Models\Listing;
 use Modules\Report\Models\Report;
 use Modules\User\App\Models\User;
@@ -56,7 +57,7 @@ class ReportController extends Controller
         $listing = Listing::query()->find($listingId);
 
         if ($listing && $listing->statusValue() === 'active') {
-            $listing->forceFill(['status' => 'pending', 'moderation_status' => 'reported'])->save();
+            $listing->forceFill(['status' => 'pending', 'moderation_status' => KktcModeration::REPORTED])->save();
         }
     }
 }

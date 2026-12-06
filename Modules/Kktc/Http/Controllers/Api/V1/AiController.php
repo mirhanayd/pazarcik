@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Validation\Rule;
+use Modules\Kktc\Support\ItemCondition;
 use Modules\Kktc\Support\ListingAssistant;
 
 class AiController extends Controller
@@ -31,7 +32,7 @@ class AiController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'min:3', 'max:120'],
             'category_id' => ['nullable', 'integer'],
-            'condition' => ['nullable', Rule::in(MetaController::CONDITIONS)],
+            'condition' => ['nullable', Rule::in(ItemCondition::VALUES)],
         ]);
 
         return response()->json($this->assistant->suggestPrice(

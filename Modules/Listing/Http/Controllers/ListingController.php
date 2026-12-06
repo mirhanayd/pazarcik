@@ -11,6 +11,7 @@ use Modules\Category\Models\Category;
 use Modules\Conversation\App\Models\Conversation;
 use Modules\Favorite\App\Models\FavoriteSearch;
 use Modules\Favorite\App\Models\FavoriteSeller;
+use Modules\Kktc\Support\KktcLocations;
 use Modules\Listing\Models\Listing;
 use Modules\Listing\Support\ListingCustomFieldSchemaBuilder;
 use Modules\Location\Models\Country;
@@ -29,6 +30,7 @@ class ListingController extends Controller
         $categoryId = $this->positiveInteger('category');
         $countryId = $this->positiveInteger('country');
         $cityId = $this->positiveInteger('city');
+        $districtId = $this->positiveInteger('district');
         $sellerUserId = $this->positiveInteger('user');
         $minPriceInput = trim((string) request('min_price', ''));
         $maxPriceInput = trim((string) request('max_price', ''));
@@ -45,12 +47,16 @@ class ListingController extends Controller
         $selectedCountryName = $locationSelection['selected_country_name'];
         $selectedCityName = $locationSelection['selected_city_name'];
 
+        $districts = $cityId !== null ? KktcLocations::districtsForCity($cityId) : [];
+        $districtId = in_array($districtId, array_column($districts, 'id'), true) ? $districtId : null;
+
         $listingDirectory = Category::listingDirectory($categoryId);
 
         $browseFilters = [
             'search' => $search,
             'country' => $selectedCountryName,
             'city' => $selectedCityName,
+            'district_id' => $districtId,
             'user_id' => $sellerUserId,
             'min_price' => $minPrice,
             'max_price' => $maxPrice,
@@ -88,6 +94,8 @@ class ListingController extends Controller
             'categoryId',
             'countryId',
             'cityId',
+            'districtId',
+            'districts',
             'sellerUserId',
             'minPriceInput',
             'maxPriceInput',

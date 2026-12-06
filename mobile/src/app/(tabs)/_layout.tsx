@@ -5,6 +5,7 @@ import type { ColorValue } from 'react-native';
 import { useAuth } from '@/lib/auth';
 import { t } from '@/lib/i18n';
 import { useInbox } from '@/lib/queries';
+import { useInboxRealtime } from '@/lib/realtime';
 import { usePalette } from '@/lib/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -21,6 +22,7 @@ export default function TabsLayout() {
   const palette = usePalette();
   const { user } = useAuth();
   const inbox = useInbox(Boolean(user));
+  useInboxRealtime(user?.id ?? null);
   const unread = inbox.data?.unread_total ?? 0;
 
   return (

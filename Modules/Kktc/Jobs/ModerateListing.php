@@ -8,6 +8,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Modules\Kktc\Support\KktcModeration;
 use Modules\Kktc\Support\ListingAssistant;
 use Modules\Listing\Models\Listing;
 
@@ -30,7 +31,7 @@ class ModerateListing implements ShouldQueue
         $result = $assistant->moderate($listing);
 
         $listing->forceFill([
-            'moderation_status' => $result['flagged'] ? 'flagged' : 'approved',
+            'moderation_status' => $result['flagged'] ? KktcModeration::FLAGGED : KktcModeration::APPROVED,
             'moderation_flags' => $result['flags'],
             'status' => $result['flagged'] ? 'pending' : $listing->statusValue(),
         ])->saveQuietly();

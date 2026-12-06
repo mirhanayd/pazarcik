@@ -21,6 +21,13 @@ return [
 
     'report_unpublish_threshold' => 3,
 
+    'realtime' => [
+        'key' => env('REVERB_APP_KEY'),
+        'host' => env('KKTC_REVERB_PUBLIC_HOST', env('REVERB_HOST')),
+        'port' => (int) env('KKTC_REVERB_PUBLIC_PORT', env('REVERB_PORT', 443)),
+        'scheme' => env('KKTC_REVERB_PUBLIC_SCHEME', env('REVERB_SCHEME', 'https')),
+    ],
+
     'push' => [
         'enabled' => (bool) env('KKTC_PUSH_ENABLED', true),
 

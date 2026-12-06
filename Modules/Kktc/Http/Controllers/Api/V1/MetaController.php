@@ -7,13 +7,12 @@ namespace Modules\Kktc\Http\Controllers\Api\V1;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Modules\Category\Models\Category;
+use Modules\Kktc\Support\ItemCondition;
 use Modules\Kktc\Support\KktcLocations;
 use Modules\Report\Models\Report;
 
 class MetaController extends Controller
 {
-    public const CONDITIONS = ['new', 'like_new', 'good', 'fair', 'for_parts'];
-
     public function index(): JsonResponse
     {
         $categories = Category::query()->active()->ordered()->get(['id', 'name', 'slug', 'parent_id', 'icon']);
@@ -23,7 +22,7 @@ class MetaController extends Controller
             'brand' => config('kktc.brand'),
             'currencies' => config('kktc.currencies'),
             'default_currency' => config('kktc.currencies')[0] ?? 'TRY',
-            'conditions' => self::CONDITIONS,
+            'conditions' => ItemCondition::VALUES,
             'report_reasons' => Report::reasons(),
             'max_images' => (int) config('kktc.max_images'),
             'categories' => $categories->whereNull('parent_id')->values()->map(static fn (Category $category): array => [
@@ -38,6 +37,12 @@ class MetaController extends Controller
                 ])->values()->all(),
             ])->all(),
             'locations' => KktcLocations::tree(),
+            'realtime' => filled(config('kktc.realtime.key')) ? [
+                'key' => (string) config('kktc.realtime.key'),
+                'host' => (string) config('kktc.realtime.host'),
+                'port' => (int) config('kktc.realtime.port'),
+                'scheme' => (string) config('kktc.realtime.scheme'),
+            ] : null,
         ]);
     }
 }

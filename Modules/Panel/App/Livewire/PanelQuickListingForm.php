@@ -13,6 +13,7 @@ use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Features\SupportFileUploads\WithFileUploads;
 use Modules\Category\Models\Category;
+use Modules\Kktc\Support\KktcLocations;
 use Modules\Listing\Models\Listing;
 use Modules\Listing\Models\ListingCustomField;
 use Modules\Listing\Support\ListingPanelHelper;
@@ -78,6 +79,10 @@ class PanelQuickListingForm extends Component
 
     public ?int $selectedCityId = null;
 
+    public ?int $selectedDistrictId = null;
+
+    public ?int $selectedNeighborhoodId = null;
+
     public bool $isPublishing = false;
 
     public bool $shouldPersistDraft = true;
@@ -119,6 +124,46 @@ class PanelQuickListingForm extends Component
     public function updatedSelectedCountryId(): void
     {
         $this->selectedCityId = null;
+        $this->selectedDistrictId = null;
+        $this->selectedNeighborhoodId = null;
+    }
+
+    public function updatedSelectedCityId(): void
+    {
+        $this->selectedDistrictId = null;
+        $this->selectedNeighborhoodId = null;
+    }
+
+    public function updatedSelectedDistrictId(): void
+    {
+        $this->selectedNeighborhoodId = null;
+    }
+
+    public function getAvailableDistrictsProperty(): array
+    {
+        $cityName = $this->selectedCityName;
+
+        if ($cityName === null) {
+            return [];
+        }
+
+        $city = collect(KktcLocations::tree())->firstWhere('name', $cityName);
+
+        return is_array($city) ? $city['districts'] : [];
+    }
+
+    public function getAvailableNeighborhoodsProperty(): array
+    {
+        $district = collect($this->availableDistricts)->firstWhere('id', $this->selectedDistrictId);
+
+        return is_array($district) ? $district['neighborhoods'] : [];
+    }
+
+    public function getSelectedDistrictNameProperty(): ?string
+    {
+        $district = collect($this->availableDistricts)->firstWhere('id', $this->selectedDistrictId);
+
+        return is_array($district) ? $district['name'] : null;
     }
 
     public function removePhoto(int $index): void
@@ -491,6 +536,17 @@ class PanelQuickListingForm extends Component
             'description.max' => 'The description may not exceed 1450 characters.',
             'selectedCountryId.required' => 'Please choose a country.',
         ]);
+
+        if ($this->availableDistricts === []) {
+            return;
+        }
+
+        $this->validate([
+            'selectedDistrictId' => ['required', 'integer', Rule::in(collect($this->availableDistricts)->pluck('id')->all())],
+            'selectedNeighborhoodId' => ['nullable', 'integer', Rule::in(collect($this->availableNeighborhoods)->pluck('id')->all())],
+        ], [
+            'selectedDistrictId.required' => __('kktc::web.village_required'),
+        ]);
     }
 
     private function validateCustomFieldsStep(): void
@@ -563,6 +619,14 @@ class PanelQuickListingForm extends Component
         ];
 
         $listing = Listing::createFromFrontend($payload, $user->getKey());
+        $location = $this->selectedDistrictId
+            ? KktcLocations::resolve($this->selectedDistrictId, $this->selectedNeighborhoodId)
+            : null;
+
+        if ($location !== null) {
+            $listing->forceFill($location)->save();
+        }
+
         $mediaDisk = $this->frontendMediaDisk();
 
         foreach ($this->photos as $photo) {
@@ -630,6 +694,10 @@ class PanelQuickListingForm extends Component
     {
         $this->countries = Country::quickCreateOptions();
         $this->cities = City::quickCreateOptions();
+
+        if (count($this->countries) === 1) {
+            $this->selectedCountryId = (int) $this->countries[0]['id'];
+        }
     }
 
     private function loadListingCustomFields(): void
@@ -755,6 +823,8 @@ class PanelQuickListingForm extends Component
         $this->description = (string) ($draft['description'] ?? '');
         $this->selectedCountryId = isset($draft['selectedCountryId']) ? (int) $draft['selectedCountryId'] : $this->selectedCountryId;
         $this->selectedCityId = isset($draft['selectedCityId']) ? (int) $draft['selectedCityId'] : null;
+        $this->selectedDistrictId = isset($draft['selectedDistrictId']) ? (int) $draft['selectedDistrictId'] : null;
+        $this->selectedNeighborhoodId = isset($draft['selectedNeighborhoodId']) ? (int) $draft['selectedNeighborhoodId'] : null;
         $this->customFieldValues = is_array($draft['customFieldValues'] ?? null) ? $draft['customFieldValues'] : [];
 
         if ($this->selectedCategoryId) {
@@ -779,6 +849,8 @@ class PanelQuickListingForm extends Component
             'description' => $this->description,
             'selectedCountryId' => $this->selectedCountryId,
             'selectedCityId' => $this->selectedCityId,
+            'selectedDistrictId' => $this->selectedDistrictId,
+            'selectedNeighborhoodId' => $this->selectedNeighborhoodId,
             'customFieldValues' => $this->customFieldValues,
         ]);
     }

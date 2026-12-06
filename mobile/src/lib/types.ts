@@ -73,6 +73,7 @@ export type Meta = {
   max_images: number;
   categories: CategoryNode[];
   locations: CityNode[];
+  realtime: { key: string; host: string; port: number; scheme: string } | null;
 };
 
 export type ChatMessage = {

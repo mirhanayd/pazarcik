@@ -34,6 +34,7 @@ class KktcServiceProvider extends ServiceProvider
         $this->registerListingRelations();
         $this->registerRateLimiters();
         $this->registerCacheInvalidation();
+        $this->registerLocationSync();
         $this->registerModerationHook();
 
         Route::middleware(['api', SetApiLocale::class, 'throttle:kktc-api'])
@@ -79,6 +80,24 @@ class KktcServiceProvider extends ServiceProvider
             $model::saved($forget);
             $model::deleted($forget);
         }
+    }
+
+    private function registerLocationSync(): void
+    {
+        Listing::saving(static function (Listing $listing): void {
+            if (! $listing->isDirty(['district_id', 'neighborhood_id']) || $listing->getAttribute('district_id') === null) {
+                return;
+            }
+
+            $districtId = (int) $listing->getAttribute('district_id');
+            $neighborhoodId = $listing->getAttribute('neighborhood_id');
+            $location = KktcLocations::resolve($districtId, $neighborhoodId !== null ? (int) $neighborhoodId : null)
+                ?? KktcLocations::resolve($districtId);
+
+            if ($location !== null) {
+                $listing->forceFill($location);
+            }
+        });
     }
 
     private function registerModerationHook(): void

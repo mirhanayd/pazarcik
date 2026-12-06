@@ -23,8 +23,8 @@ class UpdateListingRequest extends FormRequest
             'status' => ['required', Rule::in(array_keys($this->route('listing')->ownerStatusOptions()))],
             'contact_phone' => ['nullable', 'string', 'max:60'],
             'contact_email' => ['nullable', 'email', 'max:255'],
-            'country' => ['nullable', 'string', 'max:255'],
-            'city' => ['nullable', 'string', 'max:255'],
+            'district_id' => ['required', 'integer'],
+            'neighborhood_id' => ['nullable', 'integer'],
             'expires_at' => ['nullable', 'date'],
         ];
     }

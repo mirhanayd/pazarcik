@@ -25,6 +25,7 @@ use Jeffgreco13\FilamentBreezy\BreezyCore;
 use Modules\Category\CategoryPlugin;
 use Modules\Demo\App\Http\Middleware\ResolveDemoRequest;
 use Modules\Listing\ListingPlugin;
+use Modules\Kktc\KktcPlugin;
 use Modules\Location\LocationPlugin;
 use Modules\Notification\NotificationPlugin;
 use Modules\Offer\OfferPlugin;
@@ -78,6 +79,7 @@ class AdminPanelProvider extends PanelProvider
                 CategoryPlugin::make(),
                 ListingPlugin::make(),
                 LocationPlugin::make(),
+                KktcPlugin::make(),
                 SitePlugin::make(),
                 UserPlugin::make(),
                 VideoPlugin::make(),

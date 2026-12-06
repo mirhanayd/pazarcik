@@ -181,7 +181,7 @@
 
                             <div class="field">
                                 <label class="field__label" for="listing-city">{{ __('site::messages.city') }}</label>
-                                <select id="listing-city" class="select" wire:model="selectedCityId" @disabled($this->availableCities === [])>
+                                <select id="listing-city" class="select" wire:model.live="selectedCityId" @disabled($this->availableCities === [])>
                                     <option value="">{{ __('site::messages.all_cities') }}</option>
                                     @foreach($this->availableCities as $city)
                                         <option value="{{ $city['id'] }}">{{ $city['name'] }}</option>
@@ -190,6 +190,34 @@
                                 @error('selectedCityId')<p class="field__error">{{ $message }}</p>@enderror
                             </div>
                         </div>
+
+                        @if($this->availableDistricts !== [])
+                            <div class="field__row field__row--two">
+                                <div class="field">
+                                    <label class="field__label" for="listing-district">{{ __('kktc::web.village') }}</label>
+                                    <select id="listing-district" class="select" wire:model.live="selectedDistrictId">
+                                        <option value="">{{ __('kktc::web.choose') }}</option>
+                                        @foreach($this->availableDistricts as $district)
+                                            <option value="{{ $district['id'] }}">{{ $district['name'] }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('selectedDistrictId')<p class="field__error">{{ $message }}</p>@enderror
+                                </div>
+
+                                @if($this->availableNeighborhoods !== [])
+                                    <div class="field">
+                                        <label class="field__label" for="listing-neighborhood">{{ __('kktc::web.neighborhood') }}</label>
+                                        <select id="listing-neighborhood" class="select" wire:model="selectedNeighborhoodId">
+                                            <option value="">{{ __('kktc::web.optional') }}</option>
+                                            @foreach($this->availableNeighborhoods as $neighborhood)
+                                                <option value="{{ $neighborhood['id'] }}">{{ $neighborhood['name'] }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('selectedNeighborhoodId')<p class="field__error">{{ $message }}</p>@enderror
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
 
                         @if($listingCustomFields !== [])
                             <div class="field-set">
@@ -245,7 +273,7 @@
                             </div>
                             <div class="spec-list__row">
                                 <dt class="spec-list__label">{{ __('panel::messages.location') }}</dt>
-                                <dd class="spec-list__value">{{ $this->selectedCityName }} {{ $this->selectedCountryName }}</dd>
+                                <dd class="spec-list__value">{{ collect([$this->selectedDistrictName, $this->selectedCityName, $this->selectedCountryName])->filter()->implode(', ') }}</dd>
                             </div>
                         </dl>
 

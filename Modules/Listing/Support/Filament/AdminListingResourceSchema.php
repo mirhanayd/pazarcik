@@ -26,11 +26,13 @@ use Illuminate\Support\Str;
 use Modules\Admin\Support\Filament\ResourceTableActions;
 use Modules\Admin\Support\Filament\ResourceTableFilters;
 use Modules\Category\Models\Category;
+use Modules\Kktc\Support\ItemCondition;
+use Modules\Kktc\Support\KktcLocations;
+use Modules\Kktc\Support\KktcModeration;
 use Modules\Listing\Models\Listing;
 use Modules\Listing\Support\ListingCustomFieldSchemaBuilder;
 use Modules\Listing\Support\ListingPanelHelper;
 use Modules\Location\Models\City;
-use Modules\Location\Models\Country;
 use Modules\Location\Support\CountryCodeManager;
 use Modules\Site\App\Support\LocalMedia;
 use Modules\Video\Support\Filament\VideoFormSchema;
@@ -73,19 +75,25 @@ class AdminListingResourceSchema
             PhoneInput::make('contact_phone')->defaultCountry(CountryCodeManager::defaultCountryIso2())->nullable(),
             TextInput::make('contact_email')->email()->maxLength(255),
             Toggle::make('is_featured')->default(false),
-            Select::make('country')
-                ->label('Country')
-                ->options(fn (): array => Country::nameOptions())
+            Select::make('district_id')
+                ->label(__('kktc::web.village'))
+                ->options(fn (): array => KktcLocations::adminDistrictOptions())
                 ->searchable()
-                ->preload()
                 ->live()
-                ->afterStateUpdated(fn (mixed $state, Set $set): mixed => $set('city', null))
-                ->nullable(),
-            Select::make('city')
-                ->label('City')
-                ->options(fn (Get $get): array => City::nameOptions($get('country')))
+                ->afterStateUpdated(fn (mixed $state, Set $set): mixed => $set('neighborhood_id', null))
+                ->required(),
+            Select::make('neighborhood_id')
+                ->label(__('kktc::web.neighborhood'))
+                ->options(fn (Get $get): array => KktcLocations::neighborhoodOptions($get('district_id')))
                 ->searchable()
-                ->preload()
+                ->nullable(),
+            Select::make('item_condition')
+                ->label(__('kktc::web.condition'))
+                ->options(fn (): array => ItemCondition::options())
+                ->nullable(),
+            Select::make('moderation_status')
+                ->label(__('kktc::web.moderation'))
+                ->options(fn (): array => KktcModeration::options())
                 ->nullable(),
             Map::make('location')
                 ->label('Location')
@@ -128,8 +136,14 @@ class AdminListingResourceSchema
                     ->sortable(),
                 StateFusionSelectColumn::make('status')->sortable(),
                 IconColumn::make('is_featured')->boolean()->label('Featured')->sortable(),
+                TextColumn::make('district')->label(__('kktc::web.village'))->searchable()->sortable(),
                 TextColumn::make('city')->sortable(),
-                TextColumn::make('country')->sortable(),
+                TextColumn::make('moderation_status')
+                    ->label(__('kktc::web.moderation'))
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state): string => KktcModeration::options()[$state] ?? '')
+                    ->color(fn (?string $state): string => KktcModeration::color($state))
+                    ->sortable(),
                 TextColumn::make('created_at')->dateTime()->sortable(),
             ])
             ->defaultSort('id', 'desc'), [
@@ -144,12 +158,16 @@ class AdminListingResourceSchema
                     ->relationship('user', 'email')
                     ->searchable()
                     ->preload(),
-                SelectFilter::make('country')
-                    ->options(fn (): array => Country::nameOptions())
-                    ->searchable(),
                 SelectFilter::make('city')
                     ->options(fn (): array => City::nameOptions(null, false))
                     ->searchable(),
+                SelectFilter::make('district_id')
+                    ->label(__('kktc::web.village'))
+                    ->options(fn (): array => KktcLocations::adminDistrictOptions())
+                    ->searchable(),
+                SelectFilter::make('moderation_status')
+                    ->label(__('kktc::web.moderation'))
+                    ->options(fn (): array => KktcModeration::options()),
                 TernaryFilter::make('is_featured')->label('Featured'),
                 ResourceTableFilters::dateRange(),
                 ResourceTableFilters::dateRange('updated_at', 'Updated'),

@@ -11,6 +11,7 @@ use Modules\Kktc\Http\Controllers\Api\V1\FavoriteController;
 use Modules\Kktc\Http\Controllers\Api\V1\ListingController;
 use Modules\Kktc\Http\Controllers\Api\V1\MetaController;
 use Modules\Kktc\Http\Controllers\Api\V1\OfferController;
+use Modules\Kktc\Http\Controllers\Api\V1\RealtimeController;
 use Modules\Kktc\Http\Controllers\Api\V1\ReportController;
 
 Route::get('meta', [MetaController::class, 'index'])->name('meta');
@@ -54,6 +55,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::get('conversations', [ConversationController::class, 'index'])->name('conversations.index');
     Route::get('conversations/{conversation}', [ConversationController::class, 'show'])->whereNumber('conversation')->name('conversations.show');
+
+    Route::post('broadcasting/auth', [RealtimeController::class, 'auth'])->name('broadcasting.auth');
 
     Route::post('devices', [DeviceTokenController::class, 'store'])->name('devices.store');
     Route::delete('devices', [DeviceTokenController::class, 'destroy'])->name('devices.destroy');

@@ -8,9 +8,7 @@
     $seller = $listing->getRelation('user');
     $viewer = auth()->user();
     $isOwner = $viewer !== null && $sellerId !== null && (int) $viewer->getKey() === $sellerId;
-    $city = trim((string) $listing->getAttribute('city'));
-    $country = trim((string) $listing->getAttribute('country'));
-    $place = collect([$city, $country])->filter()->implode(', ');
+    $place = $listing->placeLabel();
     $createdAt = $listing->getAttribute('created_at');
     $canContact = $viewer !== null && ! $isOwner && $sellerId !== null;
 @endphp

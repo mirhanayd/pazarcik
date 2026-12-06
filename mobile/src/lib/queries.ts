@@ -58,7 +58,7 @@ export function useInbox(enabled: boolean) {
     queryKey: ['inbox'],
     queryFn: () => api<{ data: ConversationSummary[]; unread_total: number }>('GET', '/conversations'),
     enabled,
-    refetchInterval: 15000,
+    refetchInterval: 30000,
   });
 }
 
@@ -66,7 +66,7 @@ export function useThread(id: number) {
   return useQuery({
     queryKey: ['thread', id],
     queryFn: () => api<Thread>('GET', `/conversations/${id}`),
-    refetchInterval: 4000,
+    refetchInterval: 10000,
   });
 }
 

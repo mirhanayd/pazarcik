@@ -6,7 +6,7 @@ namespace Modules\Kktc\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Modules\Kktc\Http\Controllers\Api\V1\MetaController;
+use Modules\Kktc\Support\ItemCondition;
 
 class ListingRequest extends FormRequest
 {
@@ -46,7 +46,7 @@ class ListingRequest extends FormRequest
             'category_id' => [$required, 'integer', Rule::exists('categories', 'id')->where('is_active', true)->whereNull('deleted_at')],
             'district_id' => [$required, 'integer'],
             'neighborhood_id' => ['nullable', 'integer'],
-            'condition' => ['nullable', 'string', Rule::in(MetaController::CONDITIONS)],
+            'condition' => ['nullable', 'string', Rule::in(ItemCondition::VALUES)],
             'contact_phone' => ['nullable', 'string', 'max:24', 'regex:/^\+?[0-9 ()-]{7,24}$/'],
             'latitude' => ['nullable', 'numeric', 'between:34.5,35.8'],
             'longitude' => ['nullable', 'numeric', 'between:32.2,34.7'],

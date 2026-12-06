@@ -261,6 +261,7 @@ class Listing extends Model implements HasMedia
         $country = isset($filters['country']) ? trim((string) $filters['country']) : null;
         $city = isset($filters['city']) ? trim((string) $filters['city']) : null;
         $userId = isset($filters['user_id']) && is_numeric($filters['user_id']) ? (int) $filters['user_id'] : null;
+        $districtId = isset($filters['district_id']) && is_numeric($filters['district_id']) ? (int) $filters['district_id'] : null;
         $minPrice = is_numeric($filters['min_price'] ?? null) ? max((float) $filters['min_price'], 0) : null;
         $maxPrice = is_numeric($filters['max_price'] ?? null) ? max((float) $filters['max_price'], 0) : null;
         $dateFilter = (string) ($filters['date_filter'] ?? 'all');
@@ -272,6 +273,7 @@ class Listing extends Model implements HasMedia
             ->when(! is_null($userId) && $userId > 0, fn (Builder $builder): Builder => $builder->where('user_id', $userId))
             ->when($country !== null && $country !== '', fn (Builder $builder): Builder => $builder->where('country', $country))
             ->when($city !== null && $city !== '', fn (Builder $builder): Builder => $builder->where('city', $city))
+            ->when($districtId !== null && $districtId > 0, fn (Builder $builder): Builder => $builder->where('district_id', $districtId))
             ->when(! is_null($minPrice), fn (Builder $builder): Builder => $builder->whereNotNull('price')->where('price', '>=', $minPrice))
             ->when(! is_null($maxPrice), fn (Builder $builder): Builder => $builder->whereNotNull('price')->where('price', '<=', $maxPrice));
 
@@ -544,12 +546,18 @@ class Listing extends Model implements HasMedia
         };
     }
 
+    public function placeLabel(): string
+    {
+        return collect([
+            trim((string) $this->getAttribute('neighborhood')),
+            trim((string) $this->getAttribute('district')),
+            trim((string) $this->city),
+        ])->filter()->unique()->implode(', ') ?: trim((string) $this->country);
+    }
+
     public function panelLocationLabel(): string
     {
-        $parts = collect([
-            trim((string) $this->city),
-            trim((string) $this->country),
-        ])->filter()->values();
+        $parts = collect([$this->placeLabel()])->filter()->values();
 
         return $parts->isNotEmpty() ? $parts->implode(', ') : __('listing::messages.location_not_specified');
     }
@@ -774,6 +782,10 @@ class Listing extends Model implements HasMedia
             'expires_at',
             'country',
             'city',
+            'district_id',
+            'neighborhood_id',
+            'item_condition',
+            'moderation_status',
             'latitude',
             'longitude',
             'custom_fields',

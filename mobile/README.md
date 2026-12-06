@@ -32,5 +32,5 @@ Play Store için `npm run build:aab` komutuyla AAB alınır.
 
 ## Bilinen eksikler
 
-- Sohbet ekranı yeni mesajları 4 saniyede bir sorgulayarak alıyor. Reverb WebSocket bağlantısı bir sonraki adımda eklenecek.
+- Yeni mesajlar Reverb üzerinden anında gelir; Reverb ayarlanmamışsa sohbet 10 saniyede bir yenilenir.
 - Google ve Apple ile giriş henüz uygulamada yok. Web tarafında bu paketler kurulu.

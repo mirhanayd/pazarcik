@@ -19,6 +19,7 @@ use Modules\Kktc\Http\Resources\ListingCollection;
 use Modules\Kktc\Http\Resources\ListingResource;
 use Modules\Kktc\Http\Resources\UserResource;
 use Modules\Kktc\Support\ImageSanitizer;
+use Modules\Kktc\Support\ItemCondition;
 use Modules\Kktc\Support\KktcLocations;
 use Modules\Listing\Models\Listing;
 use Modules\User\App\Models\User;
@@ -37,7 +38,7 @@ class ListingController extends Controller
             'neighborhood_id' => ['nullable', 'integer'],
             'min_price' => ['nullable', 'numeric', 'min:0'],
             'max_price' => ['nullable', 'numeric', 'min:0'],
-            'condition' => ['nullable', 'string', Rule::in(MetaController::CONDITIONS)],
+            'condition' => ['nullable', 'string', Rule::in(ItemCondition::VALUES)],
             'free' => ['nullable', 'boolean'],
             'sort' => ['nullable', 'string', Rule::in(['default', 'newest', 'price_asc', 'price_desc'])],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],

@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Kktc\Support;
 
+use function Laravel\Ai\agent;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Modules\Category\Models\Category;
-use Modules\Kktc\Http\Controllers\Api\V1\MetaController;
 use Modules\Listing\Models\Listing;
 use Throwable;
-
-use function Laravel\Ai\agent;
 
 class ListingAssistant
 {
@@ -50,7 +48,7 @@ class ListingAssistant
                     'title' => $schema->string()->required(),
                     'description_tr' => $schema->string()->required(),
                     'description_en' => $schema->string()->required(),
-                    'condition' => $schema->string()->enum(MetaController::CONDITIONS)->nullable(),
+                    'condition' => $schema->string()->enum(ItemCondition::VALUES)->nullable(),
                     'price_min_try' => $schema->number()->min(0)->nullable(),
                     'price_max_try' => $schema->number()->min(0)->nullable(),
                     'flags' => $schema->array()->items($schema->string()->enum(['prohibited', 'weapon', 'medicine', 'adult', 'counterfeit', 'personal_data', 'not_a_product']))->default([]),
@@ -89,7 +87,7 @@ class ListingAssistant
                 'title' => mb_substr(trim((string) ($response['title'] ?? '')), 0, 80),
                 'description' => trim((string) ($response['description_tr'] ?? '')),
                 'description_en' => trim((string) ($response['description_en'] ?? '')),
-                'condition' => in_array($response['condition'] ?? null, MetaController::CONDITIONS, true) ? $response['condition'] : null,
+                'condition' => in_array($response['condition'] ?? null, ItemCondition::VALUES, true) ? $response['condition'] : null,
                 'price_range' => $min === null ? null : ['min' => $min, 'max' => $max, 'currency' => 'TRY'],
                 'flags' => array_values(array_filter((array) ($response['flags'] ?? []), 'is_string')),
                 'error' => null,

@@ -101,6 +101,17 @@
                                     @endforeach
                                 </select>
                             </div>
+                            @if(($districts ?? []) !== [])
+                                <div class="field">
+                                    <label class="field__label" for="filter-district">{{ __('kktc::web.village') }}</label>
+                                    <select id="filter-district" name="district" class="select">
+                                        <option value="">{{ __('kktc::web.all_villages') }}</option>
+                                        @foreach($districts as $district)
+                                            <option value="{{ $district['id'] }}" @selected(($districtId ?? null) === $district['id'])>{{ $district['name'] }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @endif
                         </div>
 
                         <div class="filter-group">

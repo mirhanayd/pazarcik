@@ -187,6 +187,38 @@ class KktcApiTest extends TestCase
     }
 
     #[Test]
+    public function realtime_channel_auth_requires_a_token(): void
+    {
+        $this->postJson('/api/v1/broadcasting/auth', ['socket_id' => '1.1', 'channel_name' => 'private-users.1.inbox'])
+            ->assertUnauthorized();
+    }
+
+    #[Test]
+    public function saving_a_village_fills_the_district_and_city_names(): void
+    {
+        $listing = $this->listingFor(User::factory()->create());
+        $village = $this->village('Girne', 'Lapta');
+        $quarter = Neighborhood::query()->where('district_id', $village->id)->where('name', 'Tınaztepe')->firstOrFail();
+
+        $listing->forceFill(['district_id' => $village->id, 'neighborhood_id' => $quarter->id])->save();
+
+        $this->assertSame('Girne', $listing->refresh()->city);
+        $this->assertSame('Lapta', $listing->district);
+        $this->assertSame('Tınaztepe', $listing->neighborhood);
+        $this->assertSame('Tınaztepe, Lapta, Girne', $listing->placeLabel());
+    }
+
+    #[Test]
+    public function the_web_browse_filter_narrows_by_village(): void
+    {
+        $listing = $this->listingFor(User::factory()->create());
+        $other = $this->village('Lefke', 'Gemikonağı');
+
+        $this->assertSame(1, Listing::query()->forBrowseFilters(['district_id' => $listing->district_id])->count());
+        $this->assertSame(0, Listing::query()->forBrowseFilters(['district_id' => $other->id])->count());
+    }
+
+    #[Test]
     public function a_user_can_delete_their_account(): void
     {
         $user = User::factory()->create(['password' => 'gizli-sifre-123']);
