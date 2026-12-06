@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
     {
-        ignores: ['node_modules/**', 'public/**', 'vendor/**', 'storage/**'],
+        ignores: ['node_modules/**', 'public/**', 'vendor/**', 'storage/**', 'mobile/**'],
     },
     js.configs.recommended,
     ...tseslint.configs.strictTypeChecked,
