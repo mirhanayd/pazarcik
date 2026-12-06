@@ -8,10 +8,6 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Modules\Kktc\Http\Controllers\Api\V1\MetaController;
 
-/**
- * İlan oluşturma (POST /listings) ve güncelleme (POST /listings/{id}) doğrulaması.
- * Güncellemede tüm alanlar isteğe bağlıdır.
- */
 class ListingRequest extends FormRequest
 {
     public function authorize(): bool

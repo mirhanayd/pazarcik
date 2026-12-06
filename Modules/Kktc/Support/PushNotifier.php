@@ -7,10 +7,6 @@ namespace Modules\Kktc\Support;
 use Modules\Kktc\Jobs\SendPushNotification;
 use Modules\Kktc\Models\DeviceToken;
 
-/**
- * Expo push servisi üzerinden bildirim gönderir (Android'de FCM, iOS'ta APNs'e iletir).
- * Gönderim kuyrukta yapılır; istek akışını yavaşlatmaz.
- */
 class PushNotifier
 {
     public static function toUser(int $userId, string $title, string $body, array $data = []): void

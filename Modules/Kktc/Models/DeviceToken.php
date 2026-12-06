@@ -27,7 +27,21 @@ class DeviceToken extends Model
         );
     }
 
-    /** @return list<string> */
+    public static function forget(int $userId, string $token): void
+    {
+        static::query()->where('user_id', $userId)->where('token', $token)->delete();
+    }
+
+    public static function forgetToken(string $token): void
+    {
+        static::query()->where('token', $token)->delete();
+    }
+
+    public static function forgetUser(int $userId): void
+    {
+        static::query()->where('user_id', $userId)->delete();
+    }
+
     public static function tokensForUser(int $userId): array
     {
         return static::query()->where('user_id', $userId)->pluck('token')->all();

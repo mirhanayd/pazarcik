@@ -10,10 +10,6 @@ use Modules\Category\Models\Category;
 use Modules\Kktc\Support\KktcLocations;
 use Modules\Report\Models\Report;
 
-/**
- * Uygulamanın açılışta bir kez çektiği sabit veriler: kategoriler, konum ağacı,
- * para birimleri, ürün durumları, şikâyet nedenleri.
- */
 class MetaController extends Controller
 {
     public const CONDITIONS = ['new', 'like_new', 'good', 'fair', 'for_parts'];

@@ -7,7 +7,6 @@ namespace Modules\Kktc\Http\Controllers\Api\V1;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -227,7 +226,6 @@ class ListingController extends Controller
         return response()->json(['data' => (new ListingResource($listing->refresh()))->resolve($request)]);
     }
 
-    /** @return array{country:string,city:string,district_id:int,district:string,neighborhood_id:?int,neighborhood:?string} */
     private function resolveLocation(array $data): array
     {
         $location = KktcLocations::resolve(
@@ -242,7 +240,6 @@ class ListingController extends Controller
         return $location;
     }
 
-    /** @param array<int, UploadedFile> $files */
     private function attachImages(Listing $listing, array $files): void
     {
         foreach (array_values($files) as $index => $file) {

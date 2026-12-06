@@ -10,9 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Location\Models\District;
 
-/**
- * Mahalle. OpenClassify `neighborhoods` tablosunu oluşturuyor ama modelini tanımlamıyor.
- */
 class Neighborhood extends Model
 {
     use SoftDeletes;

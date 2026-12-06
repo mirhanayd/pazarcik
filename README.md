@@ -23,6 +23,10 @@ composer dev                   # web, kuyruk, Reverb, Vite
 vendor/bin/phpunit             # API testleri (openclassify_test veritabanı gerekir)
 ```
 
+Konum verisi: Lefke köyleri TRNC İstatistik Kurumu 2011 sayımından (citypopulation.de), Gazimağusa/Güzelyurt/Lapta/Tatlısu
+mahalleleri Vikipedi'deki "List of populated places in Northern Cyprus" sayfasından. Diğer ilçeler başlangıç listesidir;
+lansmandan önce resmî listeyle karşılaştırılmalı. Eksikler admin panelinden eklenebilir, seeder var olan kayıtları silmez.
+
 Yalnızca KKTC verisini yüklemek için: `php artisan db:seed --class="Modules\Kktc\Database\Seeders\KktcDatabaseSeeder"`
 
 ---

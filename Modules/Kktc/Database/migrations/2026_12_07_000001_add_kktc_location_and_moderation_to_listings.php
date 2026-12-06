@@ -11,7 +11,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('listings', function (Blueprint $table): void {
-            // city = ilçe adı (mevcut alan), district = köy/belde, neighborhood = mahalle.
             $table->foreignId('district_id')->nullable()->constrained('districts')->nullOnDelete();
             $table->foreignId('neighborhood_id')->nullable()->constrained('neighborhoods')->nullOnDelete();
             $table->string('district')->nullable();

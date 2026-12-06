@@ -62,7 +62,6 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        /** @var User $user */
         $user = $request->user();
 
         return response()->json([
@@ -76,7 +75,6 @@ class AuthController extends Controller
 
     public function update(Request $request): JsonResponse
     {
-        /** @var User $user */
         $user = $request->user();
 
         $data = $request->validate([
@@ -107,13 +105,8 @@ class AuthController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    /**
-     * Hesap silme. Play Store ve App Store uygulama içinden silmeyi zorunlu tutuyor.
-     * İlanlar yayından kalkar, token'lar ve cihazlar silinir, kullanıcı soft-delete edilir.
-     */
     public function destroy(Request $request): JsonResponse
     {
-        /** @var User $user */
         $user = $request->user();
 
         $request->validate(['password' => ['required', 'string']]);
@@ -124,9 +117,9 @@ class AuthController extends Controller
 
         DB::transaction(function () use ($user): void {
             Listing::query()->ownedByUser($user->getKey())->get()->each->delete();
-            DeviceToken::query()->where('user_id', $user->getKey())->delete();
+            DeviceToken::forgetUser((int) $user->getKey());
             $user->tokens()->delete();
-            // E-posta serbest kalsın: aynı adresle yeniden kayıt olunabilir.
+
             $user->forceFill(['email' => 'deleted+'.$user->getKey().'+'.now()->timestamp.'@deleted.invalid'])->save();
             $user->delete();
         });

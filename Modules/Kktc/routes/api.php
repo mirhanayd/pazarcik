@@ -13,10 +13,6 @@ use Modules\Kktc\Http\Controllers\Api\V1\MetaController;
 use Modules\Kktc\Http\Controllers\Api\V1\OfferController;
 use Modules\Kktc\Http\Controllers\Api\V1\ReportController;
 
-/*
- * Pazarcık mobil API — /api/v1. Kimlik doğrulama: Sanctum Bearer token.
- */
-
 Route::get('meta', [MetaController::class, 'index'])->name('meta');
 
 Route::middleware('throttle:kktc-auth')->group(function (): void {

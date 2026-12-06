@@ -11,10 +11,6 @@ use Illuminate\Queue\InteractsWithQueue;
 use Modules\Kktc\Support\ListingAssistant;
 use Modules\Listing\Models\Listing;
 
-/**
- * Yeni ilanı kontrol eder. Sorun bulunmazsa ilan yayında kalır; şüpheliyse
- * "pending" durumuna alınıp admin kuyruğuna düşer. AI ilanı hiçbir zaman silmez.
- */
 class ModerateListing implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;

@@ -17,7 +17,6 @@ class SendPushNotification implements ShouldQueue
 
     public int $tries = 3;
 
-    /** @param list<string> $tokens */
     public function __construct(
         public array $tokens,
         public string $title,
@@ -52,10 +51,9 @@ class SendPushNotification implements ShouldQueue
 
         $response = $request->post('https://exp.host/--/api/v2/push/send', $messages->all());
 
-        // Uygulamayı silen cihazların token'larını temizle.
         foreach ((array) $response->json('data', []) as $index => $ticket) {
             if (($ticket['details']['error'] ?? null) === 'DeviceNotRegistered') {
-                DeviceToken::query()->where('token', $messages[$index]['to'] ?? '')->delete();
+                DeviceToken::forgetToken((string) ($messages[$index]['to'] ?? ''));
             }
         }
     }

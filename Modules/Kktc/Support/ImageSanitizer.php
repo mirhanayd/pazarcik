@@ -8,16 +8,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
-/**
- * Yüklenen fotoğrafı GD ile yeniden kodlar. Böylece EXIF bilgisi (özellikle GPS konumu)
- * sunucuya hiç kaydedilmez. Mobil uygulama fotoğrafı yüklemeden önce döndürmeyi
- * (orientation) piksele işlediği için EXIF'in atılması görüntüyü bozmaz.
- */
 class ImageSanitizer
 {
     private const MAX_EDGE = 2400;
 
-    /** @return string Geçici dosyanın yolu; çağıran işi bitince silmeli. */
     public static function sanitize(UploadedFile $file, string $field = 'images'): string
     {
         try {
@@ -41,7 +35,6 @@ class ImageSanitizer
             $path = $target.'.jpg';
             @unlink($target);
 
-            // PNG şeffaflığı beyaza oturtulur.
             $canvas = imagecreatetruecolor(imagesx($source), imagesy($source));
             imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
             imagecopy($canvas, $source, 0, 0, 0, 0, imagesx($source), imagesy($source));

@@ -41,7 +41,6 @@ class ReportController extends Controller
         return response()->json(['ok' => true], 201);
     }
 
-    /** Farklı kullanıcılardan gelen açık şikâyet sayısı eşiği aşarsa ilan admin onayına düşer. */
     private function unpublishIfOverThreshold(int $listingId): void
     {
         $reporters = Report::query()

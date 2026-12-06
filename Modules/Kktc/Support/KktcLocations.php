@@ -10,10 +10,6 @@ use Modules\Location\Models\City;
 use Modules\Location\Models\Country;
 use Modules\Location\Models\District;
 
-/**
- * KKTC konum ağacına erişim. Eşleşme: Country=KKTC, City=ilçe, District=köy/belde,
- * Neighborhood=mahalle.
- */
 class KktcLocations
 {
     public const CACHE_KEY = 'kktc.locations.tree';
@@ -23,9 +19,6 @@ class KktcLocations
         return Country::query()->where('code', config('kktc.country.code'))->first();
     }
 
-    /**
-     * @return list<array{id:int,name:string,districts:list<array{id:int,name:string,neighborhoods:list<array{id:int,name:string}>}>}>
-     */
     public static function tree(): array
     {
         return Cache::remember(self::CACHE_KEY, 3600, static function (): array {
@@ -62,12 +55,6 @@ class KktcLocations
         Cache::forget(self::CACHE_KEY);
     }
 
-    /**
-     * İlçe/köy/mahalle kimliklerini doğrulayıp ilana yazılacak alanlara çevirir.
-     * Köy ilçeye, mahalle köye ait değilse null döner.
-     *
-     * @return array{country:string,city:string,district_id:int,district:string,neighborhood_id:?int,neighborhood:?string}|null
-     */
     public static function resolve(int $districtId, ?int $neighborhoodId = null): ?array
     {
         $district = District::query()->with('city.country')->whereKey($districtId)->first();

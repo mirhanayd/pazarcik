@@ -2,11 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Pazarcık başlangıç kategori ağacı. Slug'lar sabit tutulmalı: mobil uygulama ve
- * AI kategori kataloğu bunları kullanıyor. İsimler admin panelinden değiştirilebilir.
- */
-
 return [
     [
         'slug' => 'elektronik', 'name' => 'Elektronik', 'icon' => 'img/category/electronics.png',

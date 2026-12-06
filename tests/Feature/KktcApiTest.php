@@ -13,6 +13,7 @@ use Modules\Kktc\Database\Seeders\KktcCategorySeeder;
 use Modules\Kktc\Database\Seeders\KktcLocationSeeder;
 use Modules\Kktc\Models\Neighborhood;
 use Modules\Listing\Models\Listing;
+use Modules\Location\Models\City;
 use Modules\Location\Models\District;
 use Modules\Site\App\Support\LocalMedia;
 use Modules\User\App\Models\User;
@@ -200,10 +201,9 @@ class KktcApiTest extends TestCase
 
     private function village(string $city, string $name): District
     {
-        return District::query()
-            ->where('name', $name)
-            ->whereHas('city', fn ($query) => $query->where('name', $city))
-            ->firstOrFail();
+        $cityId = City::query()->where('name', $city)->value('id');
+
+        return District::query()->where('city_id', $cityId)->where('name', $name)->firstOrFail();
     }
 
     private function leafCategory(): Category

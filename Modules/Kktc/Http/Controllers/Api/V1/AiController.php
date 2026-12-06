@@ -10,9 +10,6 @@ use Illuminate\Routing\Controller;
 use Illuminate\Validation\Rule;
 use Modules\Kktc\Support\ListingAssistant;
 
-/**
- * AI uçları. Günlük kullanıcı başı sınır: throttle:kktc-ai (config kktc.ai.daily_limit_per_user).
- */
 class AiController extends Controller
 {
     public function __construct(private ListingAssistant $assistant) {}

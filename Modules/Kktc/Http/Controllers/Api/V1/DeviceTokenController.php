@@ -28,10 +28,7 @@ class DeviceTokenController extends Controller
     {
         $data = $request->validate(['token' => ['required', 'string', 'max:255']]);
 
-        DeviceToken::query()
-            ->where('user_id', $request->user()->getKey())
-            ->where('token', $data['token'])
-            ->delete();
+        DeviceToken::forget((int) $request->user()->getKey(), $data['token']);
 
         return response()->json(['ok' => true]);
     }

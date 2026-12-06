@@ -6,18 +6,12 @@ namespace Modules\Kktc\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Modules\Listing\Models\Listing;
 use Modules\Listing\Support\ListingImageViewData;
 
-/**
- * @mixin Listing
- */
 class ListingResource extends JsonResource
 {
-    /** Liste görünümünde sadece kapak görseli; detayda tüm galeri. */
     private bool $detailed = false;
 
-    /** @var array<int, true> */
     private array $favoriteIds = [];
 
     public function detailed(bool $detailed = true): static
@@ -27,7 +21,6 @@ class ListingResource extends JsonResource
         return $this;
     }
 
-    /** @param list<int> $ids */
     public function withFavoriteIds(array $ids): static
     {
         $this->favoriteIds = array_fill_keys($ids, true);
@@ -61,7 +54,7 @@ class ListingResource extends JsonResource
                 'district' => $this->district,
                 'neighborhood_id' => $this->neighborhood_id !== null ? (int) $this->neighborhood_id : null,
                 'neighborhood' => $this->neighborhood,
-                // Satıcının tam konumunu vermemek için koordinat 2 haneye (~1 km) yuvarlanır.
+
                 'approx_lat' => $this->latitude !== null ? round((float) $this->latitude, 2) : null,
                 'approx_lng' => $this->longitude !== null ? round((float) $this->longitude, 2) : null,
             ],

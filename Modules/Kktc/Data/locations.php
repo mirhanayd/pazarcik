@@ -2,19 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * KKTC konum verisi: ilçe → köy/belde → (varsa) mahalle.
- *
- * Lefke ilçesinin köy listesi TRNC İstatistik Kurumu 2011 nüfus sayımı tablosundan
- * alındı (citypopulation.de/en/cyprus/north/143__lefke); Denizli ve Erenköy eklendi.
- * Gazimağusa, Güzelyurt, Lapta ve Tatlısu mahalleleri Vikipedi'deki
- * "List of populated places in Northern Cyprus" sayfasından alındı.
- *
- * Diğer ilçelerin köy listeleri başlangıç listesidir: lansmandan önce resmî bir
- * yerleşim listesiyle karşılaştırılıp tamamlanmalı. Admin panelinden (Konumlar)
- * eksik köy ve mahalleler eklenebilir; seeder var olan kayıtları silmez.
- */
-
 return [
     'Lefke' => [
         'villages' => [

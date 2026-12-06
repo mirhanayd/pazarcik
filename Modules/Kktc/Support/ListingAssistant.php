@@ -14,13 +14,6 @@ use Throwable;
 
 use function Laravel\Ai\agent;
 
-/**
- * Pazarcık AI ilan asistanı. OpenClassify'ın QuickListingCategorySuggester'ı ile aynı
- * `laravel/ai` kalıbını kullanır; sağlayıcı ve model config('kktc.ai') üzerinden seçilir.
- *
- * Hiçbir metot ilanı kendi başına yayınlamaz ya da silmez: çıktı her zaman kullanıcıya
- * (taslak, fiyat) veya admin kuyruğuna (moderasyon) öneri olarak gider.
- */
 class ListingAssistant
 {
     public function enabled(): bool
@@ -30,9 +23,6 @@ class ListingAssistant
         return filled(config("ai.providers.{$provider}.key"));
     }
 
-    /**
-     * Fotoğraftan ilan taslağı: kategori, başlık, TR/EN açıklama, ürün durumu, fiyat aralığı.
-     */
     public function draftFromImage(UploadedFile $image, ?string $hint = null): array
     {
         if (! $this->enabled()) {
@@ -111,10 +101,6 @@ class ListingAssistant
         }
     }
 
-    /**
-     * Fiyat aralığı önerisi. Önce sitedeki benzer ilanların fiyatlarına bakar; AI açıksa
-     * bu verilerle birlikte modele sorar, kapalıysa yalnızca benzer ilanlardan hesaplar.
-     */
     public function suggestPrice(string $title, ?int $categoryId, ?string $condition): array
     {
         $comparables = $this->comparablePrices($title, $categoryId);
@@ -163,11 +149,6 @@ class ListingAssistant
         }
     }
 
-    /**
-     * Yeni ilanın metnini kontrol eder. Dönen 'flagged' true ise ilan admin onayına düşer.
-     *
-     * @return array{flagged: bool, flags: list<string>, reason: string}
-     */
     public function moderate(Listing $listing): array
     {
         $ruleFlags = ScamSignals::detect($listing->title.' '.$listing->description);
@@ -209,7 +190,6 @@ class ListingAssistant
         }
     }
 
-    /** @return Collection<int, array{id:int, path:string}> */
     private function catalog(): Collection
     {
         $categories = Category::activeAiCatalog();
@@ -229,7 +209,6 @@ class ListingAssistant
         })->values();
     }
 
-    /** @return Collection<int, float> */
     private function comparablePrices(string $title, ?int $categoryId): Collection
     {
         $words = collect(preg_split('/\s+/u', mb_strtolower($title)) ?: [])
@@ -253,7 +232,6 @@ class ListingAssistant
             ->map(static fn (mixed $price): float => round((float) $price, 2));
     }
 
-    /** @param Collection<int, float> $prices */
     private function rangeFromComparables(Collection $prices): ?array
     {
         if ($prices->count() < 3) {
@@ -267,7 +245,6 @@ class ListingAssistant
         return ['min' => round($q1), 'max' => round($q3), 'currency' => 'TRY'];
     }
 
-    /** @return array{0: ?float, 1: ?float} */
     private function normalizeRange(mixed $min, mixed $max): array
     {
         if (! is_numeric($min) || ! is_numeric($max)) {

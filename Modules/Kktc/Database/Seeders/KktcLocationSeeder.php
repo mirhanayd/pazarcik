@@ -11,10 +11,6 @@ use Modules\Location\Models\City;
 use Modules\Location\Models\Country;
 use Modules\Location\Models\District;
 
-/**
- * KKTC'yi tek aktif ülke yapar; 6 ilçeyi, köyleri ve mahalleleri ekler.
- * Var olan kayıtları silmez, böylece admin panelinden eklenenler korunur.
- */
 class KktcLocationSeeder extends Seeder
 {
     public function run(): void
@@ -30,7 +26,6 @@ class KktcLocationSeeder extends Seeder
 
         Country::query()->whereKeyNot($country->getKey())->update(['is_active' => false]);
 
-        /** @var array<string, array{villages: list<string>, neighborhoods: array<string, list<string>>}> $data */
         $data = require module_path('Kktc', 'Data/locations.php');
 
         foreach ($data as $cityName => $cityData) {

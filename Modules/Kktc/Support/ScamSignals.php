@@ -6,10 +6,6 @@ namespace Modules\Kktc\Support;
 
 use Illuminate\Support\Str;
 
-/**
- * Sohbette sık görülen dolandırıcılık kalıplarını kurallarla yakalar (AI çağrısı yapmaz).
- * Eşleşme varsa kullanıcıya gösterilecek kısa uyarı metnini döner.
- */
 class ScamSignals
 {
     private const PATTERNS = [
@@ -20,7 +16,6 @@ class ScamSignals
         'verification_code' => '/\b(doğrulama kodu|dogrulama kodu|sms kod|verification code|otp)\b/iu',
     ];
 
-    /** @return list<string> */
     public static function detect(string $text): array
     {
         $text = Str::lower($text);

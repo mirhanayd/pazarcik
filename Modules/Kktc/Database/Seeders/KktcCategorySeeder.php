@@ -8,15 +8,10 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 use Modules\Category\Models\Category;
 
-/**
- * Pazarcık kategori ağacını kurar ve OpenClassify'ın varsayılan İngilizce
- * kategorilerini pasife alır (silmez; ilanlar kategori bağını korur).
- */
 class KktcCategorySeeder extends Seeder
 {
     public function run(): void
     {
-        /** @var list<array{slug:string,name:string,icon:string,children:list<string>}> $tree */
         $tree = require module_path('Kktc', 'Data/categories.php');
         $keepIds = [];
 

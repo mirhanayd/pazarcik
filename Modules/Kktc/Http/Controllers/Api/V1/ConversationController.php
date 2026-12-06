@@ -16,10 +16,6 @@ use Modules\Kktc\Support\PushNotifier;
 use Modules\Kktc\Support\ScamSignals;
 use Modules\Listing\Models\Listing;
 
-/**
- * Mobil mesajlaşma. Web ile aynı Conversation modelini ve aynı Reverb olaylarını
- * kullanır; web'den yazılan mesaj uygulamada, uygulamadan yazılan web'de görünür.
- */
 class ConversationController extends Controller
 {
     public function index(Request $request): JsonResponse
@@ -126,7 +122,7 @@ class ConversationController extends Controller
             'conversation' => $conversation->summaryPayloadFor($viewerId),
             'messages' => $messages->all(),
             'is_seller' => (int) $conversation->seller_id === $viewerId,
-            // Karşı tarafın mesajlarında kapora/dış link gibi kalıplar varsa uygulama uyarı şeridi gösterir.
+
             'warning' => ScamSignals::warningFor($partnerMessages),
         ];
     }

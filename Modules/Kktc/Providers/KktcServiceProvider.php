@@ -42,9 +42,6 @@ class KktcServiceProvider extends ServiceProvider
             ->group(module_path('Kktc', 'routes/api.php'));
     }
 
-    /**
-     * Çekirdek Listing modeline dokunmadan ilçe/köy/mahalle ilişkilerini ekler.
-     */
     private function registerListingRelations(): void
     {
         Listing::resolveRelationUsing(
