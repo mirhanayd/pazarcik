@@ -32,7 +32,7 @@
 
 .button--accent {
     background: var(--accent);
-    color: #ffffff;
+    color: var(--on-accent);
 }
 
 .button--accent:hover {

@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -6,7 +7,7 @@ import { Alert, Dimensions, Linking, Modal, Pressable, ScrollView, Share, View }
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ListingCard } from '@/components/ListingCard';
 import { OptionSheet } from '@/components/OptionSheet';
-import { Button, Centered, Field, Loading, Notice, Row, Text } from '@/components/ui';
+import { Avatar, Button, Centered, Field, Loading, Notice, Row, Text } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate, formatPlace, formatPrice } from '@/lib/format';
@@ -29,6 +30,7 @@ export default function ListingScreen() {
   const [reportOpen, setReportOpen] = useState(false);
   const [amount, setAmount] = useState('');
   const [busy, setBusy] = useState(false);
+  const [imageIndex, setImageIndex] = useState(0);
 
   if (query.isLoading) {
     return <Loading />;
@@ -142,13 +144,17 @@ export default function ListingScreen() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <View style={{ flexDirection: 'row', gap: spacing.md }}>
-              <Pressable accessibilityRole="button" onPress={() => Share.share({ message: `${listing.title} ${listing.web_url}` })}>
-                <Text style={{ color: palette.accent }}>↗</Text>
+            <View style={{ flexDirection: 'row', gap: spacing.lg }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="share"
+                onPress={() => Share.share({ message: `${listing.title} ${listing.web_url}` })}
+              >
+                <Ionicons name="share-outline" size={22} color={palette.accent} />
               </Pressable>
               {!listing.is_owner ? (
-                <Pressable accessibilityRole="button" onPress={toggleFavorite}>
-                  <Text style={{ color: palette.accent }}>{listing.is_favorite ? '♥' : '♡'}</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel="favorite" onPress={toggleFavorite}>
+                  <Ionicons name={listing.is_favorite ? 'heart' : 'heart-outline'} size={22} color={palette.accent} />
                 </Pressable>
               ) : null}
             </View>
@@ -156,16 +162,40 @@ export default function ListingScreen() {
         }}
       />
       <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>
-        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
-          {(listing.images ?? []).map((image, index) => (
-            <Image
-              key={`${image.url}-${index}`}
-              source={{ uri: image.url ?? undefined }}
-              style={{ width, height: width, backgroundColor: palette.surface }}
-              contentFit="cover"
-            />
-          ))}
-        </ScrollView>
+        <View>
+          <ScrollView
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={(event) => setImageIndex(Math.round(event.nativeEvent.contentOffset.x / width))}
+          >
+            {(listing.images ?? []).map((image, index) => (
+              <Image
+                key={`${image.url}-${index}`}
+                source={{ uri: image.url ?? undefined }}
+                style={{ width, height: width, backgroundColor: palette.surface }}
+                contentFit="cover"
+              />
+            ))}
+          </ScrollView>
+          {(listing.images ?? []).length > 1 ? (
+            <View
+              style={{
+                position: 'absolute',
+                right: spacing.md,
+                bottom: spacing.md,
+                backgroundColor: 'rgba(0,0,0,0.55)',
+                borderRadius: 999,
+                paddingHorizontal: 10,
+                paddingVertical: 4,
+              }}
+            >
+              <Text variant="caption" style={{ color: '#FFFFFF' }}>
+                {imageIndex + 1} / {(listing.images ?? []).length}
+              </Text>
+            </View>
+          ) : null}
+        </View>
 
         <View style={{ padding: spacing.md, gap: spacing.md }}>
           <View style={{ gap: spacing.xs }}>
@@ -210,16 +240,16 @@ export default function ListingScreen() {
           <Notice>{t('listing.safety')}</Notice>
 
           {listing.seller ? (
-            <View style={{ gap: 2 }}>
-              <Text variant="caption" muted>
-                {t('listing.seller')}
-              </Text>
-              <Text style={{ fontWeight: '600' }}>{listing.seller.name}</Text>
-              {listing.seller.member_since ? (
-                <Text variant="caption" muted>
-                  {t('listing.memberSince', { date: formatDate(listing.seller.member_since) })}
-                </Text>
-              ) : null}
+            <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
+              <Avatar name={listing.seller.name} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: '600' }}>{listing.seller.name}</Text>
+                {listing.seller.member_since ? (
+                  <Text variant="caption" muted>
+                    {t('listing.memberSince', { date: formatDate(listing.seller.member_since) })}
+                  </Text>
+                ) : null}
+              </View>
             </View>
           ) : null}
 

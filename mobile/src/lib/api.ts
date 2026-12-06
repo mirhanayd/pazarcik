@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import { API_BASE } from './config';
 import { locale, t } from './i18n';
 
@@ -22,8 +23,27 @@ export class ApiError extends Error {
   }
 }
 
+const storage = {
+  get: (): Promise<string | null> =>
+    Platform.OS === 'web' ? Promise.resolve(globalThis.localStorage?.getItem(TOKEN_KEY) ?? null) : SecureStore.getItemAsync(TOKEN_KEY),
+  set: async (value: string): Promise<void> => {
+    if (Platform.OS === 'web') {
+      globalThis.localStorage?.setItem(TOKEN_KEY, value);
+    } else {
+      await SecureStore.setItemAsync(TOKEN_KEY, value);
+    }
+  },
+  remove: async (): Promise<void> => {
+    if (Platform.OS === 'web') {
+      globalThis.localStorage?.removeItem(TOKEN_KEY);
+    } else {
+      await SecureStore.deleteItemAsync(TOKEN_KEY);
+    }
+  },
+};
+
 export async function loadToken(): Promise<string | null> {
-  token = await SecureStore.getItemAsync(TOKEN_KEY);
+  token = await storage.get();
 
   return token;
 }
@@ -32,9 +52,9 @@ export async function saveToken(value: string | null): Promise<void> {
   token = value;
 
   if (value) {
-    await SecureStore.setItemAsync(TOKEN_KEY, value);
+    await storage.set(value);
   } else {
-    await SecureStore.deleteItemAsync(TOKEN_KEY);
+    await storage.remove();
   }
 }
 

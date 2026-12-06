@@ -4,7 +4,7 @@ import { Alert, Modal, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthGate } from '@/components/AuthGate';
 import { ListingCard } from '@/components/ListingCard';
-import { Button, Chip, Field, Row, Text } from '@/components/ui';
+import { Avatar, Button, Chip, Field, Row, Text } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -76,10 +76,17 @@ function Profile() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.lg }}>
-      <View>
-        <Text variant="title">{user?.name}</Text>
-        <Text muted>{user?.email}</Text>
-        {user?.member_since ? <Text muted>{t('listing.memberSince', { date: formatDate(user.member_since) })}</Text> : null}
+      <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
+        <Avatar name={user?.name ?? ''} size={64} />
+        <View style={{ flex: 1 }}>
+          <Text variant="heading">{user?.name}</Text>
+          <Text muted>{user?.email}</Text>
+          {user?.member_since ? (
+            <Text variant="caption" muted>
+              {t('listing.memberSince', { date: formatDate(user.member_since) })}
+            </Text>
+          ) : null}
+        </View>
       </View>
 
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
@@ -96,7 +103,7 @@ function Profile() {
       <View>
         <Row label={t('profile.offers')} onPress={() => router.push('/offers')} />
         <Row label={t('profile.logout')} value="" onPress={() => logout()} />
-        <Row label={t('profile.deleteAccount')} value="" onPress={() => setDeleting(true)} />
+        <Row label={t('profile.deleteAccount')} value="" danger onPress={() => setDeleting(true)} />
       </View>
 
       <Modal visible={deleting} animationType="none" presentationStyle="pageSheet" onRequestClose={() => setDeleting(false)}>

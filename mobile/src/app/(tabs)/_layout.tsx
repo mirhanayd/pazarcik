@@ -32,7 +32,7 @@ export default function TabsLayout() {
         headerShadowVisible: false,
         headerStyle: { backgroundColor: palette.background },
         headerTitleStyle: { color: palette.text },
-        tabBarActiveTintColor: palette.text,
+        tabBarActiveTintColor: palette.accent,
         tabBarInactiveTintColor: palette.textSecondary,
         tabBarStyle: { backgroundColor: palette.background, borderTopColor: palette.border },
         sceneStyle: { backgroundColor: palette.background },

@@ -176,6 +176,7 @@ function SellForm() {
               <Button title={t('sell.gallery')} kind="secondary" onPress={() => addPhotos('gallery')} style={{ flex: 1 }} />
             </View>
           ) : null}
+          {photos.length === 0 && ai.status === 'idle' ? <Notice>{t('sell.aiHint')}</Notice> : null}
           {errors.images ? <Text style={{ color: palette.danger }}>{errors.images}</Text> : null}
           {ai.status === 'working' ? (
             <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>

@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Image } from 'expo-image';
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
@@ -58,10 +59,26 @@ export default function ConversationScreen() {
       <Stack.Screen options={{ title: conversation.partner.name }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90} style={{ flex: 1 }}>
         <Link href={{ pathname: '/listing/[id]', params: { id: String(conversation.listing.id) } }} asChild>
-          <Pressable accessibilityRole="link" style={{ padding: spacing.md, borderBottomWidth: 1, borderBottomColor: palette.border }}>
-            <Text numberOfLines={1} style={{ fontWeight: '600' }}>
+          <Pressable
+            accessibilityRole="link"
+            style={{
+              flexDirection: 'row',
+              gap: spacing.md,
+              alignItems: 'center',
+              padding: spacing.md,
+              borderBottomWidth: 1,
+              borderBottomColor: palette.border,
+            }}
+          >
+            <View style={{ width: 44, height: 44, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: palette.surface }}>
+              {conversation.listing.image_url ? (
+                <Image source={{ uri: conversation.listing.image_url }} style={{ flex: 1 }} contentFit="cover" />
+              ) : null}
+            </View>
+            <Text numberOfLines={1} style={{ fontWeight: '600', flex: 1 }}>
               {conversation.listing.title}
             </Text>
+            <Text muted>›</Text>
           </Pressable>
         </Link>
 

@@ -122,7 +122,7 @@ export function Field({ label, hint, error, ...props }: TextInputProps & { label
   );
 }
 
-export function Row({ label, value, onPress }: { label: string; value?: string; onPress: () => void }) {
+export function Row({ label, value, onPress, danger = false }: { label: string; value?: string; onPress: () => void; danger?: boolean }) {
   const palette = usePalette();
 
   return (
@@ -138,7 +138,7 @@ export function Row({ label, value, onPress }: { label: string; value?: string; 
         borderBottomColor: palette.border,
       }}
     >
-      <Text>{label}</Text>
+      <Text style={danger ? { color: palette.danger } : undefined}>{label}</Text>
       <Text muted numberOfLines={1} style={{ maxWidth: '60%', textAlign: 'right' }}>
         {value ?? '›'}
       </Text>
@@ -173,6 +173,31 @@ export function Loading() {
     <Centered>
       <ActivityIndicator />
     </Centered>
+  );
+}
+
+export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+  const palette = usePalette();
+  const initials = name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toLocaleUpperCase('tr-TR'))
+    .join('');
+
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: palette.accentSoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <RNText style={{ color: palette.accent, fontWeight: '600', fontSize: size * 0.38 }}>{initials}</RNText>
+    </View>
   );
 }
 

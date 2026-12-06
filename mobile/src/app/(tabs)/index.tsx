@@ -22,7 +22,9 @@ export default function HomeScreen() {
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
         <Chip label={t('search.allKktc')} active={city === null} onPress={() => setCity(null)} />
-        {(meta.data?.locations ?? []).map((item) => (
+        {[...(meta.data?.locations ?? [])]
+          .sort((a, b) => (a.name === 'Lefke' ? -1 : b.name === 'Lefke' ? 1 : a.name.localeCompare(b.name, 'tr')))
+          .map((item) => (
           <Chip key={item.id} label={item.name} active={city === item.name} onPress={() => setCity(item.name)} />
         ))}
       </ScrollView>

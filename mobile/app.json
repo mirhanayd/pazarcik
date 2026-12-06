@@ -16,7 +16,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#1D1D1F",
+        "backgroundColor": "#B4531F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -64,7 +64,7 @@
       [
         "expo-notifications",
         {
-          "color": "#111111"
+          "color": "#B4531F"
         }
       ]
     ],
