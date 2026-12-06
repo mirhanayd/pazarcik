@@ -7,12 +7,12 @@ return [
     'env' => env('APP_ENV', 'production'),
     'debug' => (bool) env('APP_DEBUG', false),
     'url' => env('APP_URL', 'http://localhost'),
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Europe/Istanbul'),
     'locale' => env('APP_LOCALE', 'tr'),
 
-    'available_locales' => ['en', 'tr', 'ar', 'zh', 'es', 'fr', 'de', 'pt', 'ru', 'ja'],
+    'available_locales' => ['tr', 'en'],
 
-    'currencies' => ['USD'],
+    'currencies' => ['TRY', 'GBP', 'EUR', 'USD'],
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

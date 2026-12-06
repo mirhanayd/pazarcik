@@ -1,0 +1,11 @@
+{
+    "name": "Kktc",
+    "alias": "kktc",
+    "description": "Pazarcık: KKTC uyarlaması (ilçe/köy/mahalle, kategoriler, mobil REST API, AI ilan asistanı).",
+    "keywords": ["kktc", "api", "mobile", "ai"],
+    "priority": 0,
+    "providers": [
+        "Modules\\Kktc\\Providers\\KktcServiceProvider"
+    ],
+    "files": []
+}

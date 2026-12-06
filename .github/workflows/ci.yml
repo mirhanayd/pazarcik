@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (PHP 8.4, PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: openclassify
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: openclassify
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U openclassify"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: openclassify
+      DB_PASSWORD: secret
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, pgsql, gd, intl, bcmath, exif, zip, mbstring, pcntl
+          coverage: none
+
+      - name: Composer cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('composer.json', 'composer.lock') }}
+
+      - name: Install PHP dependencies
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Upload resolved composer.lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: composer-lock
+          path: composer.lock
+          if-no-files-found: ignore
+
+      - name: Lint (Pint) on Pazarcık code
+        continue-on-error: true
+        run: vendor/bin/pint --test Modules/Kktc tests database/settings/2026_12_07_000000_kktc_general_settings.php
+
+      - name: Migrate and seed (smoke test)
+        env:
+          DB_DATABASE: openclassify
+        run: |
+          php artisan key:generate --force
+          php artisan migrate --force
+          php artisan migrate --path=database/settings --force
+          php artisan db:seed --force
+          php artisan route:list --path=api/v1
+
+      - name: Create test database
+        run: PGPASSWORD=secret psql -h 127.0.0.1 -U openclassify -d openclassify -c 'CREATE DATABASE openclassify_test;'
+
+      - name: Feature tests
+        run: vendor/bin/phpunit
+
+  mobile:
+    name: Mobile (TypeScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: hashFiles('mobile/package-lock.json') != ''
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - if: hashFiles('mobile/package-lock.json') != ''
+        run: npm ci
+      - if: hashFiles('mobile/package-lock.json') != ''
+        run: npx tsc --noEmit

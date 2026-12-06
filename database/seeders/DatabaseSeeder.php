@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Modules\Category\Database\Seeders\CategorySeeder;
 use Modules\Conversation\Database\Seeders\ConversationDemoSeeder;
 use Modules\Favorite\Database\Seeders\FavoriteDemoSeeder;
+use Modules\Kktc\Database\Seeders\KktcDatabaseSeeder;
 use Modules\Listing\Database\Seeders\ListingCustomFieldSeeder;
 use Modules\Listing\Database\Seeders\ListingPanelDemoSeeder;
 use Modules\Listing\Database\Seeders\ListingSeeder;
@@ -52,6 +53,8 @@ class DatabaseSeeder extends Seeder
             ReviewSeeder::class,
             ReportSeeder::class,
             NotificationSeeder::class,
+            // Pazarcık: KKTC konumları, kategoriler, demo ilanları KKTC'ye taşıma.
+            KktcDatabaseSeeder::class,
         ]);
     }
 }

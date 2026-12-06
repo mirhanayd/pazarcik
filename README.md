@@ -1,3 +1,32 @@
+# Pazarcık
+
+KKTC'nin ikinci el al-sat platformu. Lefke Avrupa Üniversitesi'nden başlayıp KKTC'nin 6 ilçesine yayılması hedefleniyor.
+Bu repo, açık kaynak [OpenClassify](https://github.com/openclassify/openclassify) (MIT) projesinin bir fork'u.
+Pazarcık'a özel her şey `Modules/Kktc` modülünde ve `mobile/` klasöründe; OpenClassify çekirdeğine olabildiğince az dokunuluyor.
+
+| Parça | Yer |
+| --- | --- |
+| KKTC konumları (ilçe → köy → mahalle), kategoriler, seeder'lar | `Modules/Kktc/Data`, `Modules/Kktc/Database` |
+| Mobil REST API (`/api/v1`, Sanctum) | `Modules/Kktc/routes/api.php`, `Modules/Kktc/Http` |
+| AI ilan asistanı (fotoğraftan taslak, fiyat aralığı, moderasyon) | `Modules/Kktc/Support/ListingAssistant.php` |
+| Mobil uygulama (Expo, Android APK / iOS) | `mobile/` |
+| Testler | `tests/Feature/KktcApiTest.php` |
+
+## Yerelde çalıştırma
+
+```bash
+cp .env.example .env
+composer install && php artisan key:generate
+php artisan migrate && php artisan migrate --path=database/settings
+php artisan db:seed            # OpenClassify demo verisi + KKTC konumları ve kategoriler
+composer dev                   # web, kuyruk, Reverb, Vite
+vendor/bin/phpunit             # API testleri (openclassify_test veritabanı gerekir)
+```
+
+Yalnızca KKTC verisini yüklemek için: `php artisan db:seed --class="Modules\Kktc\Database\Seeders\KktcDatabaseSeeder"`
+
+---
+
 # OpenClassify
 
 OpenClassify is a modular classifieds marketplace built with Laravel 13 and Filament v5.
