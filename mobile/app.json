@@ -1,0 +1,83 @@
+{
+  "expo": {
+    "name": "Pazarcık",
+    "slug": "pazarcik",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.pazarcik.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "İlanınıza fotoğraf eklemek için galerinize erişmemiz gerekiyor.",
+        "NSCameraUsageDescription": "İlanınız için fotoğraf çekmek üzere kameranıza erişmemiz gerekiyor."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.pazarcik.app",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "pazarcik.app",
+              "pathPrefix": "/listings"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-image",
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "İlanınıza fotoğraf eklemek için galerinize erişmemiz gerekiyor.",
+          "cameraPermission": "İlanınız için fotoğraf çekmek üzere kameranıza erişmemiz gerekiyor."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#111111"
+        }
+      ]
+    ],
+    "scheme": "pazarcik",
+    "newArchEnabled": true,
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": ""
+      }
+    }
+  }
+}

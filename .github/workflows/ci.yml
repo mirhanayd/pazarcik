@@ -95,3 +95,5 @@ jobs:
         run: npm ci
       - if: hashFiles('mobile/package-lock.json') != ''
         run: npx tsc --noEmit
+      - if: hashFiles('mobile/package-lock.json') != ''
+        run: npx expo lint
