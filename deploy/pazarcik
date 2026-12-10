@@ -375,6 +375,50 @@ cmd_report() {
     touch "$STATE_DIR/reported"
 }
 
+save_pending_admin() {
+    [ -n "${ADMIN_EMAIL:-}" ] || return 0
+    [ -f "$STATE_DIR/admin-created" ] && return 0
+    (
+        umask 077
+        printf '%s\n%s\n' "$ADMIN_EMAIL" "${ADMIN_PASSWORD:-}" > "$STATE_DIR/admin.pending"
+    )
+}
+
+create_pending_admin() {
+    [ -f "$STATE_DIR/admin.pending" ] || return 0
+    local email password
+    email="$(sed -n 1p "$STATE_DIR/admin.pending")"
+    password="$(sed -n 2p "$STATE_DIR/admin.pending")"
+    create_admin "$email" "$password"
+    rm -f "$STATE_DIR/admin.pending"
+    touch "$STATE_DIR/admin-created"
+}
+
+cmd_steps() {
+    sync_domain || true
+    build_and_up
+    seed_once
+    create_pending_admin
+    run_once_task
+    docker image prune -f > /dev/null 2>&1 || true
+    git -C "$ROOT_DIR" rev-parse HEAD > "$STATE_DIR/deployed"
+}
+
+run_deploy() {
+    local sha
+    sha="$(git -C "$ROOT_DIR" rev-parse HEAD)"
+    if "$DEPLOY_DIR/pazarcik" steps; then
+        rm -f "$STATE_DIR/failed"
+        sleep 20
+        say "deployed $(git -C "$ROOT_DIR" rev-parse --short HEAD): $(env_get APP_URL)"
+    else
+        echo "$sha" > "$STATE_DIR/failed"
+        rm -f "$STATE_DIR/deployed"
+        say "deploy failed, will retry"
+    fi
+    cmd_report
+}
+
 cmd_install() {
     require_root
     lock
@@ -389,31 +433,17 @@ cmd_install() {
     write_env 0
     [ -z "${ADMIN_EMAIL:-}" ] || env_set ACME_EMAIL "$ADMIN_EMAIL"
     [ -z "${OPENAI_API_KEY:-}" ] || env_set OPENAI_API_KEY "$OPENAI_API_KEY"
-    sync_domain || true
-    build_and_up
-    seed_once
-    if [ ! -f "$STATE_DIR/admin-created" ] && [ -n "${ADMIN_EMAIL:-}" ]; then
-        create_admin "$ADMIN_EMAIL" "${ADMIN_PASSWORD:-}"
-        touch "$STATE_DIR/admin-created"
-    fi
+    save_pending_admin
     install_timer
-    run_once_task
-    sleep 20
-    cmd_report
-    say "done: $(env_get APP_URL)"
+    run_deploy
     say "admin panel: $(env_get APP_URL)/admin"
+    [ -f "$STATE_DIR/deployed" ]
 }
 
 cmd_deploy() {
     require_root
     lock
-    sync_domain || true
-    build_and_up
-    seed_once
-    run_once_task
-    docker image prune -f > /dev/null 2>&1 || true
-    sleep 20
-    cmd_report
+    run_deploy
 }
 
 cmd_update() {
@@ -435,6 +465,12 @@ cmd_update() {
         flock -u 9
         exec "$DEPLOY_DIR/pazarcik" deploy
     fi
+    if [ "$(cat "$STATE_DIR/deployed" 2> /dev/null || true)" != "$after" ] \
+        && [ -z "$(find "$STATE_DIR/failed" -mmin -30 2> /dev/null)" ]; then
+        say "retrying deploy of $(git rev-parse --short "$after")"
+        flock -u 9
+        exec "$DEPLOY_DIR/pazarcik" deploy
+    fi
     if sync_domain; then
         compose up -d --force-recreate web reverb queue scheduler
         sleep 20
@@ -449,9 +485,8 @@ cmd_update() {
 cmd_ci() {
     lock
     write_env 1
-    build_and_up
-    seed_once
-    create_admin "ci@example.com" "ci-password-123"
+    ADMIN_EMAIL="ci@example.com" ADMIN_PASSWORD="ci-password-123" save_pending_admin
+    "$DEPLOY_DIR/pazarcik" steps
 }
 
 usage() {
@@ -485,6 +520,7 @@ main() {
         install) cmd_install ;;
         update) cmd_update "$@" ;;
         deploy) cmd_deploy ;;
+        steps) require_root; cmd_steps ;;
         report) require_root; cmd_report ;;
         ci) cmd_ci ;;
         admin) require_root; create_admin "$@" ;;
