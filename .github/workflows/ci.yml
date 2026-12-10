@@ -63,7 +63,7 @@ jobs:
 
       - name: Lint (Pint) on Pazarcık code
         continue-on-error: true
-        run: vendor/bin/pint --test Modules/Kktc tests database/settings/2026_12_07_000000_kktc_general_settings.php 2>&1 | tee -a "$LOG"
+        run: vendor/bin/pint -v --test Modules/Kktc tests database/settings/2026_12_07_000000_kktc_general_settings.php 2>&1 | tee -a "$LOG"
 
       - name: Migrate and seed (smoke test)
         env:

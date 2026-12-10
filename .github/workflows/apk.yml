@@ -1,0 +1,141 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - mobile/.build-apk
+      - deploy/site.conf
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+    working-directory: mobile
+
+jobs:
+  apk:
+    name: Build the APK on EAS and publish it
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      EAS_NO_VCS: "1"
+      LOG: ${{ github.workspace }}/apk.log
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for the EXPO_TOKEN secret
+        id: gate
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "EXPO_TOKEN secret is missing" | tee -a "$LOG"
+            echo "run=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve the server URL
+        id: url
+        if: steps.gate.outputs.run == '1'
+        run: |
+          domain="$(grep -E '^DOMAIN=' ../deploy/site.conf | cut -d= -f2- | tr -d '[:space:]')"
+          url=""
+          if [ -n "$domain" ]; then
+            url="https://$domain"
+          else
+            git fetch -q origin +refs/heads/ops-status:refs/remotes/origin/ops-status 2> /dev/null || true
+            url="$(git show origin/ops-status:STATUS.md 2> /dev/null | sed -n 's/^- url: //p' | head -n 1)"
+          fi
+          if [ -z "$url" ]; then
+            echo "No server URL yet: set DOMAIN in deploy/site.conf or wait for the server status report" | tee -a "$LOG"
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "API URL: $url" | tee -a "$LOG"
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == '1'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        if: steps.gate.outputs.run == '1'
+        run: npm ci 2>&1 | tail -n 20 | tee -a "$LOG"
+
+      - name: Point the app at the server and link the Expo project
+        if: steps.gate.outputs.run == '1'
+        env:
+          API_URL: ${{ steps.url.outputs.url }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const url = process.env.API_URL;
+            const host = new URL(url).host;
+            const eas = JSON.parse(fs.readFileSync("eas.json", "utf8"));
+            for (const profile of ["preview", "production"]) {
+              eas.build[profile].env = { ...(eas.build[profile].env || {}), EXPO_PUBLIC_API_URL: url };
+            }
+            fs.writeFileSync("eas.json", JSON.stringify(eas, null, 2) + "\n");
+            const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            for (const filter of app.expo.android.intentFilters || []) {
+              for (const data of filter.data || []) {
+                if (data.host) data.host = host;
+              }
+            }
+            const eas_extra = (app.expo.extra || {}).eas || {};
+            if (!eas_extra.projectId) delete eas_extra.projectId;
+            fs.writeFileSync("app.json", JSON.stringify(app, null, 2) + "\n");
+          '
+          npx --yes eas-cli@latest whoami 2>&1 | tee -a "$LOG"
+          npx --yes eas-cli@latest init --non-interactive --force 2>&1 | tee -a "$LOG"
+          node -e 'const a = require("./app.json"); console.log("projectId: " + (((a.expo.extra || {}).eas || {}).projectId || "none"))' | tee -a "$LOG"
+
+      - name: Build on EAS
+        id: build
+        if: steps.gate.outputs.run == '1'
+        run: |
+          npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait --json \
+            > ../build.json 2> >(tee -a "$LOG" >&2)
+          apk="$(jq -r '.[0].artifacts.buildUrl // .[0].artifacts.applicationArchiveUrl // empty' ../build.json)"
+          page="$(jq -r '"https://expo.dev/accounts/\(.[0].project.ownerAccount.name)/projects/\(.[0].project.slug)/builds/\(.[0].id)"' ../build.json 2> /dev/null || true)"
+          echo "APK: ${apk:-none}" | tee -a "$LOG"
+          echo "Build page: $page" | tee -a "$LOG"
+          [ -n "$apk" ]
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+
+      - name: Publish a GitHub release
+        if: steps.build.outputs.apk != ''
+        env:
+          APK_URL: ${{ steps.build.outputs.apk }}
+          API_URL: ${{ steps.url.outputs.url }}
+        run: |
+          curl -fsSL "$APK_URL" -o ../pazarcik.apk
+          tag="apk-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$tag" ../pazarcik.apk \
+            --title "Pazarcık APK $(date -u +%Y-%m-%d)" \
+            --notes "Sunucu: $API_URL" \
+            --prerelease 2>&1 | tee -a "$LOG"
+
+      - name: Publish the log to the apk-status branch
+        if: always()
+        run: |
+          mkdir -p ../apk-report
+          cp "$LOG" ../apk-report/apk.log 2> /dev/null || echo "no log" > ../apk-report/apk.log
+          cd ../apk-report
+          git init -q
+          git add -A
+          git -c user.name=ci -c user.email=ci@pazarcik.invalid commit -qm "APK ${GITHUB_SHA::7}: ${{ job.status }}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/apk-status
