@@ -1,0 +1,125 @@
+name: pazarcik
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app: &app
+  image: pazarcik-app:latest
+  pull_policy: never
+  env_file: .env
+  restart: unless-stopped
+  logging: *logging
+  volumes:
+    - storage:/app/storage/app
+    - logs:/app/storage/logs
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${PG_SHARED_BUFFERS:-512MB}
+      - -c
+      - effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-2GB}
+      - -c
+      - max_connections=60
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  migrate:
+    image: pazarcik-app:latest
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    env_file: .env
+    restart: "no"
+    logging: *logging
+    volumes:
+      - storage:/app/storage/app
+      - logs:/app/storage/logs
+    command:
+      - sh
+      - -c
+      - php artisan migrate --force && php artisan migrate --path=database/settings --force
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - storage:/app/storage/app
+      - logs:/app/storage/logs
+      - caddy_data:/data
+      - caddy_config:/config
+
+  queue:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "--sleep=2", "--tries=3", "--max-time=3600"]
+
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+
+  reverb:
+    <<: *app
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      PGHOST: db
+      PGDATABASE: ${DB_DATABASE}
+      PGUSER: ${DB_USERNAME}
+      PGPASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ${BACKUP_DIR:-/var/backups/pazarcik}:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          sleep 300
+          file="/backups/pazarcik-$$(date +%Y%m%d-%H%M).sql.gz"
+          if pg_dump --no-owner --no-privileges | gzip > "$$file"; then
+            echo "backup written: $$file"
+          else
+            rm -f "$$file"
+            echo "backup failed"
+          fi
+          find /backups -name 'pazarcik-*.sql.gz' -mtime +14 -delete
+          sleep 86100
+        done
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  storage:
+  logs:
+  caddy_data:
+  caddy_config:

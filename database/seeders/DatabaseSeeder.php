@@ -53,7 +53,6 @@ class DatabaseSeeder extends Seeder
             ReviewSeeder::class,
             ReportSeeder::class,
             NotificationSeeder::class,
-            // Pazarcık: KKTC konumları, kategoriler, demo ilanları KKTC'ye taşıma.
             KktcDatabaseSeeder::class,
         ]);
     }

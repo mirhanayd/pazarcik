@@ -34,6 +34,7 @@ use Modules\User\App\States\UserStatus;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\ModelStates\HasStates;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements FilamentUser, HasAvatar
@@ -79,6 +80,21 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             'email' => $data['email'],
             'password' => $data['password'],
         ]);
+    }
+
+    public static function ensureAdmin(string $email, string $name, string $password): self
+    {
+        $user = static::query()->firstOrNew(['email' => $email]);
+
+        if (! $user->exists) {
+            $user->name = $name;
+        }
+
+        $user->password = $password;
+        $user->forceFill(['email_verified_at' => $user->email_verified_at ?? now()])->save();
+        $user->assignRole(Role::findOrCreate('admin', 'web'));
+
+        return $user;
     }
 
     public function updateProfile(array $data): void

@@ -25,8 +25,8 @@ Thumbs.db
 /public/js/
 /public/fonts/
 /public/css/
-composer.lock
 .codex/config.toml
 /public/vendor/
-package-lock.json
 /storage/media-library
+/deploy/.env
+/deploy/ops/*.log

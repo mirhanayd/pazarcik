@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     'brand' => env('APP_NAME', 'Pazarcık'),
 
+    'contact_email' => env('KKTC_CONTACT_EMAIL', ''),
+
     'country' => [
         'name' => 'KKTC',
         'code' => 'KKT',

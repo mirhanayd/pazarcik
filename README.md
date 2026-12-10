@@ -41,6 +41,23 @@ lansmandan önce resmî listeyle karşılaştırılmalı. Eksikler admin panelin
 
 Yalnızca KKTC verisini yüklemek için: `php artisan db:seed --class="Modules\Kktc\Database\Seeders\KktcDatabaseSeeder"`
 
+## Sunucu (Oracle Cloud Always Free)
+
+Tek sunucu, Docker Compose: FrankenPHP (web + otomatik HTTPS), PostgreSQL 16, kuyruk, zamanlayıcı, Reverb ve günlük
+veritabanı yedeği. Dosyalar `deploy/` klasöründe.
+
+1. Ubuntu 24.04 (aarch64) bir VM aç, güvenlik listesinde TCP 80 ve 443'ü aç.
+2. VM oluştururken `deploy/cloud-init.sh` içeriğini "cloud-init script" alanına yapıştır (token ve e-postayı doldur)
+   ya da SSH ile bağlanıp aynı satırları çalıştır.
+3. 10-15 dakika sonra site `https://<ip-tireli>.sslip.io` adresinde açılır, admin paneli `/admin`.
+
+Alan adı: `deploy/site.conf` içine `DOMAIN=ornek.com` yaz ve push'la. Sunucu her 5 dakikada `main` dalını kontrol eder,
+değişiklik varsa kendini günceller; alan adının A kaydı sunucu IP'sini gösterdiğinde sertifika otomatik alınır.
+
+Sunucuda: `sudo pazarcik ps`, `sudo pazarcik logs web`, `sudo pazarcik update`, `sudo pazarcik admin e-posta`,
+`sudo pazarcik env OPENAI_API_KEY sk-...`. Durum raporu `ops-status` dalına, CI sonuçları `ci-status` dalına yazılır.
+Yedekler: `/var/backups/pazarcik` (14 gün).
+
 ---
 
 # OpenClassify

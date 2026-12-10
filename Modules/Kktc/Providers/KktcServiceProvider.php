@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Kktc\Console\CreateAdminCommand;
 use Modules\Kktc\Http\Middleware\SetApiLocale;
 use Modules\Kktc\Jobs\ModerateListing;
 use Modules\Kktc\Models\Neighborhood;
@@ -30,6 +31,10 @@ class KktcServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(module_path('Kktc', 'Database/migrations'));
         $this->loadTranslationsFrom(module_path('Kktc', 'lang'), 'kktc');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([CreateAdminCommand::class]);
+        }
 
         $this->registerListingRelations();
         $this->registerRateLimiters();

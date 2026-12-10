@@ -4,10 +4,18 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   backend:
@@ -30,8 +38,11 @@ jobs:
       DB_PORT: 5432
       DB_USERNAME: openclassify
       DB_PASSWORD: secret
+      LOG: ${{ github.workspace }}/ci-logs/backend.log
     steps:
       - uses: actions/checkout@v4
+
+      - run: mkdir -p "$(dirname "$LOG")"
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -48,52 +59,151 @@ jobs:
       - name: Install PHP dependencies
         run: |
           cp .env.example .env
-          composer install --no-interaction --prefer-dist --no-progress
-
-      - name: Upload resolved composer.lock
-        uses: actions/upload-artifact@v4
-        with:
-          name: composer-lock
-          path: composer.lock
-          if-no-files-found: ignore
+          composer install --no-interaction --prefer-dist --no-progress 2>&1 | tee -a "$LOG"
 
       - name: Lint (Pint) on Pazarcık code
         continue-on-error: true
-        run: vendor/bin/pint --test Modules/Kktc tests database/settings/2026_12_07_000000_kktc_general_settings.php
+        run: vendor/bin/pint --test Modules/Kktc tests database/settings/2026_12_07_000000_kktc_general_settings.php 2>&1 | tee -a "$LOG"
 
       - name: Migrate and seed (smoke test)
         env:
           DB_DATABASE: openclassify
         run: |
-          php artisan key:generate --force
-          php artisan migrate --force
-          php artisan migrate --path=database/settings --force
-          php artisan db:seed --force
-          php artisan route:list --path=api/v1
+          {
+            php artisan key:generate --force
+            php artisan migrate --force
+            php artisan migrate --path=database/settings --force
+            php artisan db:seed --force
+            php artisan route:list --path=api/v1
+          } 2>&1 | tee -a "$LOG"
 
       - name: Create test database
         run: PGPASSWORD=secret psql -h 127.0.0.1 -U openclassify -d openclassify -c 'CREATE DATABASE openclassify_test;'
 
       - name: Feature tests
-        run: vendor/bin/phpunit
+        run: vendor/bin/phpunit 2>&1 | tee -a "$LOG"
+
+      - name: Keep logs
+        if: always()
+        run: cp composer.lock "$(dirname "$LOG")/composer.lock" 2> /dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-backend
+          path: ${{ github.workspace }}/ci-logs/
+          if-no-files-found: ignore
 
   mobile:
     name: Mobile (TypeScript)
     runs-on: ubuntu-latest
+    env:
+      LOG: ${{ github.workspace }}/ci-logs/mobile.log
     defaults:
       run:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v4
+      - run: mkdir -p "$(dirname "$LOG")"
       - uses: actions/setup-node@v4
-        if: hashFiles('mobile/package-lock.json') != ''
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: mobile/package-lock.json
-      - if: hashFiles('mobile/package-lock.json') != ''
-        run: npm ci
-      - if: hashFiles('mobile/package-lock.json') != ''
-        run: npx tsc --noEmit
-      - if: hashFiles('mobile/package-lock.json') != ''
-        run: npx expo lint
+      - run: npm ci 2>&1 | tail -n 40 | tee -a "$LOG"
+      - run: npx tsc --noEmit 2>&1 | tee -a "$LOG"
+      - run: npx expo lint 2>&1 | tee -a "$LOG"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-mobile
+          path: ${{ github.workspace }}/ci-logs/
+          if-no-files-found: ignore
+
+  docker:
+    name: Docker stack (smoke test)
+    runs-on: ubuntu-latest
+    env:
+      LOG: ${{ github.workspace }}/ci-logs/docker.log
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p "$(dirname "$LOG")"
+
+      - name: Build and start the stack
+        run: sudo deploy/pazarcik ci 2>&1 | tee -a "$LOG"
+
+      - name: Smoke test
+        run: |
+          {
+            set -x
+            sleep 15
+            curl -fsS -o /dev/null -w '%{http_code} /up\n' http://127.0.0.1/up
+            curl -fsS -o /dev/null -w '%{http_code} /\n' http://127.0.0.1/
+            curl -fsS -o /dev/null -w '%{http_code} /admin/login\n' http://127.0.0.1/admin/login
+            curl -sS -o /dev/null -w '%{http_code} /listings\n' -L http://127.0.0.1/listings
+            curl -fsS http://127.0.0.1/api/v1/meta | head -c 400; echo
+            curl -fsS -X POST http://127.0.0.1/api/v1/auth/login -H 'Accept: application/json' \
+              -d email=ci@example.com -d password=ci-password-123 | head -c 200; echo
+            key="$(sudo grep '^REVERB_APP_KEY=' deploy/.env | cut -d= -f2)"
+            curl -s -o /dev/null -w '%{http_code} websocket\n' --max-time 5 --http1.1 \
+              -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
+              -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' \
+              "http://127.0.0.1/app/$key?protocol=7&client=js&version=8.4.0" || true
+          } 2>&1 | tee -a "$LOG"
+
+      - name: Collect service logs
+        if: always()
+        run: |
+          {
+            sudo deploy/pazarcik compose ps --all
+            sudo deploy/pazarcik compose logs --no-color --tail 120
+          } > "$(dirname "$LOG")/docker-services.log" 2>&1 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-docker
+          path: ${{ github.workspace }}/ci-logs/
+          if-no-files-found: ignore
+
+  report:
+    name: Publish results to the ci-status branch
+    runs-on: ubuntu-latest
+    needs: [backend, mobile, docker]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Write and push the report
+        env:
+          BACKEND: ${{ needs.backend.result }}
+          MOBILE: ${{ needs.mobile.result }}
+          DOCKER: ${{ needs.docker.result }}
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir report
+          {
+            echo "# CI for ${GITHUB_SHA::7}"
+            echo
+            echo "- backend: $BACKEND"
+            echo "- mobile: $MOBILE"
+            echo "- docker: $DOCKER"
+            echo "- run: $GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
+          } > report/STATUS.md
+          for dir in artifacts/*/; do
+            for file in "$dir"*.log; do
+              [ -f "$file" ] || continue
+              tail -n 400 "$file" > "report/$(basename "$file")"
+            done
+          done
+          cp artifacts/logs-backend/composer.lock report/composer.lock 2> /dev/null || true
+          cd report
+          git init -q
+          git add -A
+          git -c user.name=ci -c user.email=ci@pazarcik.invalid commit -qm "CI ${GITHUB_SHA::7}: backend=$BACKEND mobile=$MOBILE docker=$DOCKER"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/ci-status

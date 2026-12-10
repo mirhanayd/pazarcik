@@ -1,0 +1,505 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+DEPLOY_DIR="$ROOT_DIR/deploy"
+ENV_FILE="$DEPLOY_DIR/.env"
+SITE_FILE="$DEPLOY_DIR/site.conf"
+STATE_DIR="/var/lib/pazarcik"
+LOG_FILE="/var/log/pazarcik.log"
+BRANCH="${PAZARCIK_BRANCH:-main}"
+SEEDER='Modules\Kktc\Database\Seeders\KktcProductionSeeder'
+
+say() { printf '[pazarcik %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
+die() { say "ERROR: $*" >&2; exit 1; }
+
+compose() { docker compose --project-directory "$DEPLOY_DIR" -f "$DEPLOY_DIR/compose.yml" "$@"; }
+
+require_root() { [ "$(id -u)" -eq 0 ] || die "run as root (sudo)"; }
+
+lock() {
+    mkdir -p "$STATE_DIR"
+    exec 9> "$STATE_DIR/lock"
+    flock -n 9 || { say "another pazarcik run is in progress"; exit 0; }
+}
+
+env_get() {
+    [ -f "$ENV_FILE" ] || return 0
+    grep -E "^$1=" "$ENV_FILE" | tail -n 1 | cut -d= -f2- || true
+}
+
+env_set() {
+    local tmp
+    tmp="$(mktemp)"
+    KEY="$1" VALUE="$2" awk '
+        BEGIN { k = ENVIRON["KEY"]; v = ENVIRON["VALUE"]; done = 0 }
+        index($0, k "=") == 1 { print k "=" v; done = 1; next }
+        { print }
+        END { if (!done) print k "=" v }
+    ' "$ENV_FILE" > "$tmp"
+    cat "$tmp" > "$ENV_FILE"
+    rm -f "$tmp"
+}
+
+site_get() {
+    [ -f "$SITE_FILE" ] || return 0
+    grep -E "^$1=" "$SITE_FILE" | tail -n 1 | cut -d= -f2- | tr -d '[:space:]' || true
+}
+
+public_ip() {
+    local url ip
+    for url in https://api.ipify.org https://ifconfig.me/ip https://icanhazip.com; do
+        ip="$(curl -fsS --max-time 6 "$url" 2> /dev/null | tr -d '[:space:]')" || true
+        if [[ "$ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "$ip"
+            return 0
+        fi
+    done
+    return 1
+}
+
+resolves_to() {
+    getent ahostsv4 "$1" 2> /dev/null | awk '{ print $1 }' | grep -qx "$2"
+}
+
+desired_domain() {
+    local domain="${DOMAIN:-}" ip
+    [ -n "$domain" ] || domain="$(site_get DOMAIN)"
+    domain="$(printf '%s' "$domain" | tr '[:upper:]' '[:lower:]' | sed -E 's#^https?://##; s#/.*$##; s#^www\.##')"
+    if [ -z "$domain" ]; then
+        ip="$(public_ip)" || return 1
+        domain="${ip//./-}.sslip.io"
+    fi
+    echo "$domain"
+}
+
+sync_domain() {
+    [ "$(env_get CI_MODE)" = "1" ] && return 1
+    local domain names ip changed=1
+    domain="$(desired_domain)" || return 1
+    [ -n "$domain" ] || return 1
+    names="$domain"
+    if [[ "$domain" != *.sslip.io ]] && ip="$(public_ip)" && resolves_to "www.$domain" "$ip"; then
+        names="$domain, www.$domain"
+    fi
+    if [ "$(env_get DOMAIN)" != "$domain" ] || [ "$(env_get SERVER_NAME)" != "$names" ]; then
+        changed=0
+        say "domain: $names"
+    fi
+    env_set DOMAIN "$domain"
+    env_set SERVER_NAME "$names"
+    env_set APP_URL "https://$domain"
+    env_set KKTC_REVERB_PUBLIC_HOST "$domain"
+    env_set MAIL_FROM_ADDRESS "noreply@$domain"
+    return $changed
+}
+
+random_hex() { openssl rand -hex "$1"; }
+
+write_env() {
+    [ -f "$ENV_FILE" ] && return 0
+    local ci="${1:-0}" scheme=https secure=true port=443 server=localhost
+    if [ "$ci" = "1" ]; then
+        scheme=http
+        secure=false
+        port=80
+        server=":80"
+    fi
+    (
+        umask 077
+        cat > "$ENV_FILE" << EOF
+APP_NAME=Pazarcık
+APP_ENV=production
+APP_KEY=base64:$(openssl rand -base64 32)
+APP_DEBUG=false
+APP_URL=$scheme://localhost
+APP_LOCALE=tr
+APP_FALLBACK_LOCALE=en
+APP_TIMEZONE=Europe/Istanbul
+LOG_CHANNEL=stack
+LOG_STACK=daily
+LOG_LEVEL=warning
+DB_CONNECTION=pgsql
+DB_HOST=db
+DB_PORT=5432
+DB_DATABASE=pazarcik
+DB_USERNAME=pazarcik
+DB_PASSWORD=$(random_hex 24)
+SESSION_DRIVER=database
+SESSION_SECURE_COOKIE=$secure
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+FILESYSTEM_DISK=public
+BROADCAST_CONNECTION=reverb
+REVERB_APP_ID=$((100000 + RANDOM))
+REVERB_APP_KEY=$(random_hex 16)
+REVERB_APP_SECRET=$(random_hex 32)
+REVERB_HOST=reverb
+REVERB_PORT=8080
+REVERB_SCHEME=http
+KKTC_REVERB_PUBLIC_HOST=localhost
+KKTC_REVERB_PUBLIC_PORT=$port
+KKTC_REVERB_PUBLIC_SCHEME=$scheme
+KKTC_PUSH_ENABLED=true
+KKTC_AI_MODERATION=false
+KKTC_CONTACT_EMAIL=
+EXPO_ACCESS_TOKEN=
+OPENAI_API_KEY=
+MAIL_MAILER=log
+MAIL_FROM_ADDRESS=noreply@localhost
+MAIL_FROM_NAME=Pazarcık
+DEMO=0
+DOMAIN=localhost
+SERVER_NAME=$server
+ACME_EMAIL=${ADMIN_EMAIL:-admin@example.com}
+CI_MODE=$ci
+EOF
+    )
+    say "wrote $ENV_FILE"
+}
+
+wait_for_apt() {
+    local i
+    for i in $(seq 1 120); do
+        fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock > /dev/null 2>&1 || return 0
+        [ "$i" -eq 1 ] && say "waiting for apt"
+        sleep 5
+    done
+}
+
+apt_install() {
+    wait_for_apt
+    apt-get -o DPkg::Lock::Timeout=600 install -y "$@" > /dev/null
+}
+
+install_docker() {
+    if ! command -v docker > /dev/null 2>&1; then
+        say "installing docker"
+        wait_for_apt
+        curl -fsSL https://get.docker.com | sh
+    fi
+    systemctl enable --now docker > /dev/null 2>&1 || true
+    docker compose version > /dev/null 2>&1 || apt_install docker-compose-plugin
+}
+
+open_firewall() {
+    local rules=/etc/iptables/rules.v4 entry proto port
+    if command -v iptables > /dev/null 2>&1; then
+        for entry in tcp:80 tcp:443 udp:443; do
+            proto="${entry%%:*}"
+            port="${entry##*:}"
+            iptables -C INPUT -p "$proto" --dport "$port" -j ACCEPT 2> /dev/null \
+                || iptables -I INPUT 1 -p "$proto" --dport "$port" -j ACCEPT
+        done
+    fi
+    if [ -f "$rules" ] && ! grep -q -- '--dport 443' "$rules"; then
+        sed -i \
+            -e '/--dport 22 -j ACCEPT/a -A INPUT -p tcp -m state --state NEW -m tcp --dport 80 -j ACCEPT' \
+            -e '/--dport 22 -j ACCEPT/a -A INPUT -p tcp -m state --state NEW -m tcp --dport 443 -j ACCEPT' \
+            -e '/--dport 22 -j ACCEPT/a -A INPUT -p udp -m udp --dport 443 -j ACCEPT' \
+            "$rules"
+    fi
+    if command -v ufw > /dev/null 2>&1 && ufw status 2> /dev/null | grep -q "Status: active"; then
+        ufw allow 80/tcp > /dev/null
+        ufw allow 443 > /dev/null
+    fi
+}
+
+ensure_swap() {
+    local mem_kb
+    mem_kb="$(awk '/MemTotal/ { print $2 }' /proc/meminfo)"
+    if [ "$mem_kb" -lt 6000000 ] && [ -z "$(swapon --show --noheadings)" ]; then
+        say "adding 4G swap"
+        fallocate -l 4G /swapfile
+        chmod 600 /swapfile
+        mkswap /swapfile > /dev/null
+        swapon /swapfile
+        grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    fi
+}
+
+build_and_up() {
+    say "building image"
+    compose build migrate
+    say "starting services"
+    compose up -d --remove-orphans
+}
+
+artisan() { compose run --rm -T migrate php artisan "$@"; }
+
+seed_once() {
+    [ -f "$STATE_DIR/seeded" ] && return 0
+    say "seeding locations, categories and pages"
+    artisan db:seed --class="$SEEDER" --force
+    touch "$STATE_DIR/seeded"
+}
+
+create_admin() {
+    local email="${1:-}" password="${2:-}" output
+    [ -n "$email" ] || die "usage: pazarcik admin EMAIL [PASSWORD]"
+    if [ -n "$password" ]; then
+        output="$(artisan kktc:admin "$email" --password="$password")"
+    else
+        output="$(artisan kktc:admin "$email")"
+        password="$(printf '%s\n' "$output" | sed -n 's/^Password: //p' | tail -n 1)"
+    fi
+    printf '%s\n' "$output" | grep -v '^Password: ' || true
+    (
+        umask 077
+        printf 'url=%s/admin\nemail=%s\npassword=%s\n' "$(env_get APP_URL)" "$email" "$password" > /root/pazarcik-admin.txt
+    ) 2> /dev/null || true
+    say "admin login saved to /root/pazarcik-admin.txt"
+}
+
+install_timer() {
+    ln -sf "$DEPLOY_DIR/pazarcik" /usr/local/bin/pazarcik
+    cat > /etc/systemd/system/pazarcik-update.service << EOF
+[Unit]
+Description=Pazarcik auto update
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=$DEPLOY_DIR/pazarcik update --auto
+EOF
+    cat > /etc/systemd/system/pazarcik-update.timer << 'EOF'
+[Unit]
+Description=Check for Pazarcik updates every five minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target
+EOF
+    systemctl daemon-reload
+    systemctl enable --now pazarcik-update.timer > /dev/null
+}
+
+health() {
+    local domain code
+    if [ "$(env_get CI_MODE)" = "1" ]; then
+        curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1/up || true
+        return 0
+    fi
+    domain="$(env_get DOMAIN)"
+    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --resolve "$domain:443:127.0.0.1" "https://$domain/up" || true)"
+    if [ "$code" = "200" ]; then
+        echo "200 (https ok)"
+    else
+        echo "$code (without certificate check: $(curl -sk -o /dev/null -w '%{http_code}' --max-time 10 --resolve "$domain:443:127.0.0.1" "https://$domain/up" || true))"
+    fi
+}
+
+run_once_task() {
+    local task="$DEPLOY_DIR/ops/run-once.sh" hash
+    [ -f "$task" ] || return 0
+    hash="$(sha256sum "$task" | cut -d' ' -f1)"
+    [ "$(cat "$STATE_DIR/run-once.sha" 2> /dev/null || true)" = "$hash" ] && return 0
+    say "running ops/run-once.sh"
+    {
+        echo "# run-once $(date -Is) $hash"
+        PAZARCIK="$DEPLOY_DIR/pazarcik" bash "$task" 2>&1 || echo "exit code $?"
+    } > "$STATE_DIR/run-once.log"
+    echo "$hash" > "$STATE_DIR/run-once.sha"
+}
+
+write_report() {
+    local out="$STATE_DIR/STATUS.md" service
+    {
+        echo "# Pazarcık server"
+        echo
+        echo "- time: $(date -Is)"
+        echo "- commit: $(git -C "$ROOT_DIR" log -1 --format='%h %s')"
+        echo "- url: $(env_get APP_URL)"
+        echo "- health: $(health)"
+        echo "- uptime: $(uptime -p)"
+        echo
+        echo '## Containers'
+        echo '```'
+        compose ps --all --format 'table {{.Service}}\t{{.State}}\t{{.Status}}' 2>&1 || true
+        echo '```'
+        echo '## Resources'
+        echo '```'
+        free -m
+        df -h / | tail -n 1
+        find /var/backups/pazarcik -name '*.sql.gz' -printf '%TY-%Tm-%Td %s %f\n' 2> /dev/null | sort | tail -n 3 || true
+        echo '```'
+        if [ -f "$STATE_DIR/run-once.log" ]; then
+            echo '## run-once'
+            echo '```'
+            tail -n 150 "$STATE_DIR/run-once.log"
+            echo '```'
+        fi
+        for service in migrate web queue scheduler reverb backup db; do
+            echo "## $service"
+            echo '```'
+            compose logs --no-color --tail 40 "$service" 2>&1 | cut -c1-400 || true
+            echo '```'
+        done
+        echo '## laravel.log'
+        echo '```'
+        compose exec -T web sh -c 'f=$(ls -t storage/logs/*.log 2>/dev/null | head -n 1); [ -n "$f" ] && tail -n 80 "$f"' 2>&1 | cut -c1-600 || true
+        echo '```'
+        echo '## pazarcik.log'
+        echo '```'
+        tail -n 60 "$LOG_FILE" 2> /dev/null || true
+        echo '```'
+    } > "$out" 2>&1
+    echo "$out"
+}
+
+push_report() {
+    local file="$1" tmp remote
+    remote="$(git -C "$ROOT_DIR" remote get-url origin 2> /dev/null || true)"
+    [ -n "$remote" ] || return 0
+    tmp="$(mktemp -d)"
+    cp "$file" "$tmp/STATUS.md"
+    (
+        cd "$tmp"
+        git init -q
+        git add STATUS.md
+        git -c user.name="pazarcik-server" -c user.email="server@pazarcik.invalid" commit -qm "Server status $(date -Is)"
+        git push -q --force "$remote" HEAD:refs/heads/ops-status
+    ) > /dev/null 2>&1 || say "status push skipped (read-only token?)"
+    rm -rf "$tmp"
+}
+
+cmd_report() {
+    local file
+    mkdir -p "$STATE_DIR"
+    file="$(write_report)"
+    [ "$(env_get CI_MODE)" = "1" ] || push_report "$file"
+    touch "$STATE_DIR/reported"
+}
+
+cmd_install() {
+    require_root
+    lock
+    say "installing Pazarcık into $ROOT_DIR"
+    export DEBIAN_FRONTEND=noninteractive
+    wait_for_apt
+    apt-get -o DPkg::Lock::Timeout=600 update -y > /dev/null
+    apt_install ca-certificates curl git openssl psmisc
+    install_docker
+    open_firewall
+    ensure_swap
+    write_env 0
+    [ -z "${ADMIN_EMAIL:-}" ] || env_set ACME_EMAIL "$ADMIN_EMAIL"
+    [ -z "${OPENAI_API_KEY:-}" ] || env_set OPENAI_API_KEY "$OPENAI_API_KEY"
+    sync_domain || true
+    build_and_up
+    seed_once
+    if [ ! -f "$STATE_DIR/admin-created" ] && [ -n "${ADMIN_EMAIL:-}" ]; then
+        create_admin "$ADMIN_EMAIL" "${ADMIN_PASSWORD:-}"
+        touch "$STATE_DIR/admin-created"
+    fi
+    install_timer
+    run_once_task
+    sleep 20
+    cmd_report
+    say "done: $(env_get APP_URL)"
+    say "admin panel: $(env_get APP_URL)/admin"
+}
+
+cmd_deploy() {
+    require_root
+    lock
+    sync_domain || true
+    build_and_up
+    seed_once
+    run_once_task
+    docker image prune -f > /dev/null 2>&1 || true
+    sleep 20
+    cmd_report
+}
+
+cmd_update() {
+    require_root
+    lock
+    local auto=0 before after
+    [ "${1:-}" = "--auto" ] && auto=1
+    cd "$ROOT_DIR"
+    git fetch -q origin "$BRANCH"
+    before="$(git rev-parse HEAD)"
+    after="$(git rev-parse "origin/$BRANCH")"
+    if [ "$before" != "$after" ]; then
+        say "updating $(git rev-parse --short "$before") -> $(git rev-parse --short "$after")"
+        git reset -q --hard "origin/$BRANCH"
+        flock -u 9
+        exec "$DEPLOY_DIR/pazarcik" deploy
+    fi
+    if [ "$auto" = "0" ]; then
+        flock -u 9
+        exec "$DEPLOY_DIR/pazarcik" deploy
+    fi
+    if sync_domain; then
+        compose up -d --force-recreate web reverb queue scheduler
+        sleep 20
+        cmd_report
+        return 0
+    fi
+    if [ -z "$(find "$STATE_DIR/reported" -mmin -60 2> /dev/null)" ]; then
+        cmd_report
+    fi
+}
+
+cmd_ci() {
+    lock
+    write_env 1
+    build_and_up
+    seed_once
+    create_admin "ci@example.com" "ci-password-123"
+}
+
+usage() {
+    cat << 'EOF'
+pazarcik install          set up the server (Docker, firewall, app, admin, auto update)
+pazarcik update           pull the latest code and redeploy
+pazarcik report           write and push the status report
+pazarcik admin EMAIL [PASSWORD]
+pazarcik artisan ...      run an artisan command
+pazarcik logs [service]   follow logs
+pazarcik ps               list containers
+pazarcik env KEY VALUE    change a setting in deploy/.env and restart
+EOF
+}
+
+main() {
+    local command="${1:-help}"
+    shift || true
+    case "$command" in
+        install | update | deploy)
+            if [ -z "${PAZARCIK_LOGGED:-}" ]; then
+                mkdir -p "$(dirname "$LOG_FILE")"
+                export PAZARCIK_LOGGED=1
+                set +e
+                "$DEPLOY_DIR/pazarcik" "$command" "$@" 2>&1 | tee -a "$LOG_FILE"
+                exit "${PIPESTATUS[0]}"
+            fi
+            ;;
+    esac
+    case "$command" in
+        install) cmd_install ;;
+        update) cmd_update "$@" ;;
+        deploy) cmd_deploy ;;
+        report) require_root; cmd_report ;;
+        ci) cmd_ci ;;
+        admin) require_root; create_admin "$@" ;;
+        artisan) artisan "$@" ;;
+        logs) compose logs -f --tail 100 "$@" ;;
+        ps) compose ps --all ;;
+        compose) compose "$@" ;;
+        env)
+            require_root
+            [ $# -eq 2 ] || die "usage: pazarcik env KEY VALUE"
+            env_set "$1" "$2"
+            compose up -d --force-recreate web queue scheduler reverb
+            ;;
+        *) usage ;;
+    esac
+}
+
+main "$@"
