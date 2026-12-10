@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Kktc\Support;
 
-use function Laravel\Ai\agent;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Modules\Category\Models\Category;
 use Modules\Listing\Models\Listing;
 use Throwable;
+
+use function Laravel\Ai\agent;
 
 class ListingAssistant
 {
