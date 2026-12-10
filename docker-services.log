@@ -1,0 +1,134 @@
+NAME                   IMAGE                 COMMAND                  SERVICE     CREATED          STATUS                             PORTS
+pazarcik-backup-1      postgres:16-alpine    "/bin/sh -c 'while t…"   backup      40 seconds ago   Up 35 seconds                      5432/tcp
+pazarcik-db-1          postgres:16-alpine    "docker-entrypoint.s…"   db          48 seconds ago   Up 40 seconds (healthy)            5432/tcp
+pazarcik-migrate-1     pazarcik-app:latest   "pazarcik-entrypoint…"   migrate     40 seconds ago   Exited (0) 31 seconds ago          
+pazarcik-queue-1       pazarcik-app:latest   "pazarcik-entrypoint…"   queue       40 seconds ago   Up 31 seconds (health: starting)   80/tcp, 443/tcp, 2019/tcp, 443/udp
+pazarcik-reverb-1      pazarcik-app:latest   "pazarcik-entrypoint…"   reverb      40 seconds ago   Up 31 seconds (health: starting)   80/tcp, 443/tcp, 2019/tcp, 443/udp
+pazarcik-scheduler-1   pazarcik-app:latest   "pazarcik-entrypoint…"   scheduler   40 seconds ago   Up 31 seconds (health: starting)   80/tcp, 443/tcp, 2019/tcp, 443/udp
+pazarcik-web-1         pazarcik-app:latest   "pazarcik-entrypoint…"   web         40 seconds ago   Up 31 seconds (healthy)            0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 0.0.0.0:443->443/udp, [::]:443->443/udp, 2019/tcp
+db-1  | The files belonging to this database system will be owned by user "postgres".
+db-1  | This user must also own the server process.
+db-1  | 
+db-1  | The database cluster will be initialized with locale "en_US.utf8".
+web-1  | {"level":"info","ts":1796921818.9003823,"msg":"maxprocs: Leaving GOMAXPROCS=4: CPU quota undefined"}
+web-1  | {"level":"info","ts":1796921818.9004865,"msg":"GOMEMLIMIT is updated","GOMEMLIMIT":15083488051,"previous":9223372036854775807}
+web-1  | {"level":"info","ts":1796921818.900514,"msg":"using config from file","file":"/etc/pazarcik/Caddyfile"}
+web-1  | {"level":"info","ts":1796921818.9005294,"msg":"adapted config to JSON","adapter":"caddyfile"}
+web-1  | {"level":"info","ts":1796921818.9012573,"logger":"admin","msg":"admin endpoint started","address":"localhost:2019","enforce_origin":false,"origins":["//localhost:2019","//[::1]:2019","//127.0.0.1:2019"]}
+web-1  | {"level":"info","ts":1796921818.901526,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x32b17b24ad80"}
+web-1  | {"level":"warn","ts":1796921818.90158,"logger":"http.auto_https","msg":"server is listening only on the HTTP port, so no automatic HTTPS will be applied to this server","server_name":"srv0","http_port":80}
+web-1  | {"level":"info","ts":1796921818.9478736,"logger":"frankenphp","msg":"FrankenPHP started 🐘","php_version":"8.4.28","total_threads":8,"worker_threads":0,"max_threads":8,"max_requests":0}
+web-1  | {"level":"warn","ts":1796921818.948227,"logger":"http","msg":"HTTP/2 skipped because it requires TLS","network":"tcp","addr":":80"}
+web-1  | {"level":"warn","ts":1796921818.9483423,"logger":"http","msg":"HTTP/3 skipped because it requires TLS","network":"tcp","addr":":80"}
+web-1  | {"level":"info","ts":1796921818.9483666,"logger":"http.log","msg":"server running","name":"srv0","protocols":["h1","h2","h3"]}
+web-1  | {"level":"info","ts":1796921818.948915,"msg":"autosaved config (load with --resume flag)","file":"/config/caddy/autosave.json"}
+web-1  | {"level":"info","ts":1796921818.9489567,"msg":"serving initial configuration"}
+web-1  | {"level":"info","ts":1796921818.94954,"logger":"tls","msg":"cleaning storage unit","storage":"FileStorage:/data/caddy"}
+web-1  | {"level":"info","ts":1796921818.9505847,"logger":"tls","msg":"finished cleaning storage units"}
+db-1  | The default database encoding has accordingly been set to "UTF8".
+db-1  | The default text search configuration will be set to "english".
+db-1  | 
+db-1  | Data page checksums are disabled.
+db-1  | 
+db-1  | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+db-1  | creating subdirectories ... ok
+db-1  | selecting dynamic shared memory implementation ... posix
+db-1  | selecting default max_connections ... 100
+db-1  | selecting default shared_buffers ... 128MB
+db-1  | selecting default time zone ... UTC
+db-1  | creating configuration files ... ok
+db-1  | running bootstrap script ... ok
+db-1  | sh: line 0: locale: not found
+db-1  | 2026-12-10 16:56:46.685 UTC [35] WARNING:  no usable system locales were found
+db-1  | performing post-bootstrap initialization ... ok
+db-1  | initdb: warning: enabling "trust" authentication for local connections
+db-1  | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+db-1  | syncing data to disk ... ok
+db-1  | 
+db-1  | 
+db-1  | Success. You can now start the database server using:
+db-1  | 
+db-1  |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+db-1  | 
+db-1  | waiting for server to start....2026-12-10 16:56:47.462 UTC [41] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db-1  | 2026-12-10 16:56:47.463 UTC [41] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+db-1  | 2026-12-10 16:56:47.465 UTC [44] LOG:  database system was shut down at 2026-12-10 16:56:47 UTC
+db-1  | 2026-12-10 16:56:47.469 UTC [41] LOG:  database system is ready to accept connections
+db-1  |  done
+db-1  | server started
+db-1  | CREATE DATABASE
+db-1  | 
+db-1  | 
+db-1  | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+db-1  | 
+db-1  | waiting for server to shut down....2026-12-10 16:56:47.604 UTC [41] LOG:  received fast shutdown request
+db-1  | 2026-12-10 16:56:47.604 UTC [41] LOG:  aborting any active transactions
+db-1  | 2026-12-10 16:56:47.606 UTC [41] LOG:  background worker "logical replication launcher" (PID 47) exited with exit code 1
+db-1  | 2026-12-10 16:56:47.607 UTC [42] LOG:  shutting down
+db-1  | 2026-12-10 16:56:47.608 UTC [42] LOG:  checkpoint starting: shutdown immediate
+db-1  | 2026-12-10 16:56:47.690 UTC [42] LOG:  checkpoint complete: wrote 935 buffers (1.4%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.073 s, sync=0.009 s, total=0.083 s; sync files=301, longest=0.008 s, average=0.001 s; distance=4355 kB, estimate=4355 kB; lsn=0/1949D18, redo lsn=0/1949D18
+db-1  | 2026-12-10 16:56:47.700 UTC [41] LOG:  database system is shut down
+db-1  |  done
+db-1  | server stopped
+db-1  | 
+db-1  | PostgreSQL init process complete; ready for start up.
+db-1  | 
+db-1  | 2026-12-10 16:56:47.733 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db-1  | 2026-12-10 16:56:47.733 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1  | 2026-12-10 16:56:47.733 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1  | 2026-12-10 16:56:47.749 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+db-1  | 2026-12-10 16:56:47.751 UTC [57] LOG:  database system was shut down at 2026-12-10 16:56:47 UTC
+db-1  | 2026-12-10 16:56:47.755 UTC [1] LOG:  database system is ready to accept connections
+scheduler-1  |    INFO  No scheduled commands are ready to run.  
+scheduler-1  | 
+reverb-1     | 
+reverb-1     |    INFO  Starting server on 0.0.0.0:8080 (reverb).  
+reverb-1     | 
+migrate-1    | 
+migrate-1    |    INFO  Preparing database.  
+migrate-1    | 
+migrate-1    |   Creating migration table ....................................... 7.80ms DONE
+migrate-1    | 
+migrate-1    |    INFO  Running migrations.  
+migrate-1    | 
+migrate-1    |   0001_01_01_000000_create_user_domain_tables ................... 67.96ms DONE
+migrate-1    |   0001_01_01_000001_create_cache_table ........................... 8.50ms DONE
+migrate-1    |   0001_01_01_000002_create_jobs_table ........................... 12.18ms DONE
+migrate-1    |   2022_12_14_083707_create_settings_table ........................ 4.71ms DONE
+migrate-1    |   2024_01_01_000002_create_categories_table ...................... 6.03ms DONE
+migrate-1    |   2024_01_01_000003_create_listings_table ....................... 15.71ms DONE
+migrate-1    |   2024_01_01_000004_create_locations_table ...................... 14.11ms DONE
+migrate-1    |   2026_03_03_080610_create_permission_tables .................... 61.17ms DONE
+migrate-1    |   2026_03_03_085614_create_media_table .......................... 61.80ms DONE
+migrate-1    |   2026_03_03_092653_create_breezy_sessions_table ................. 4.78ms DONE
+migrate-1    |   2026_03_03_092653_create_personal_access_tokens_table .......... 7.82ms DONE
+migrate-1    |   2026_03_03_092655_create_passkeys_table ........................ 4.79ms DONE
+migrate-1    |   2026_03_03_093635_create_activity_log_table .................... 7.64ms DONE
+migrate-1    |   2026_03_03_094518_create_socialite_users_table ................. 8.38ms DONE
+migrate-1    |   2026_03_03_120000_create_general_settings ..................... 17.04ms DONE
+migrate-1    |   2026_03_04_000000_create_conversation_tables .................. 30.92ms DONE
+migrate-1    |   2026_03_04_000000_create_favorites_tables ..................... 59.50ms DONE
+migrate-1    |   2026_03_07_000000_create_demo_instances_table ................. 14.95ms DONE
+migrate-1    |   2026_03_07_000000_create_video_tables .......................... 9.40ms DONE
+migrate-1    |   2026_05_29_220000_add_missing_general_media_settings ........... 2.28ms DONE
+migrate-1    |   2026_08_01_000000_create_offers_table .......................... 9.85ms DONE
+migrate-1    |   2026_08_01_000000_create_pages_table .......................... 63.45ms DONE
+migrate-1    |   2026_08_01_000000_create_promotion_tables ..................... 14.01ms DONE
+migrate-1    |   2026_08_01_000000_create_reports_table ......................... 6.89ms DONE
+migrate-1    |   2026_08_01_000000_create_reviews_table ......................... 8.93ms DONE
+migrate-1    |   2026_08_01_000000_create_user_notifications_table .............. 5.57ms DONE
+migrate-1    |   2026_08_12_210737_create_customer_columns ...................... 3.11ms DONE
+migrate-1    |   2026_08_12_210738_create_subscriptions_table ................... 5.82ms DONE
+migrate-1    |   2026_08_12_210739_create_subscription_items_table .............. 5.82ms DONE
+migrate-1    |   2026_08_12_210740_add_meter_id_to_subscription_items_table ..... 0.80ms DONE
+migrate-1    |   2026_08_12_210741_add_meter_event_name_to_subscription_items_table  0.71ms DONE
+migrate-1    |   2026_09_19_000000_add_soft_deletes_to_favorite_pivots .......... 1.31ms DONE
+migrate-1    |   2026_10_29_000000_index_public_listing_feed .................... 2.69ms DONE
+migrate-1    |   2026_12_07_000000_kktc_general_settings ........................ 8.44ms DONE
+migrate-1    |   2026_12_07_000001_add_kktc_location_and_moderation_to_listings . 7.39ms DONE
+migrate-1    |   2026_12_07_000002_create_device_tokens_table ................... 4.99ms DONE
+migrate-1    |   create_file_system_items_table ................................. 7.79ms DONE
+migrate-1    | 
+migrate-1    | 
+migrate-1    |    INFO  Nothing to migrate.  
+migrate-1    | 
