@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Listing\Models;
 
+use App\Support\SearchText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -224,11 +225,9 @@ class Listing extends Model implements HasMedia
         }
 
         return $query->where(function (Builder $searchQuery) use ($search): void {
-            $searchQuery
-                ->where('title', 'ilike', "%{$search}%")
-                ->orWhere('description', 'ilike', "%{$search}%")
-                ->orWhere('city', 'ilike', "%{$search}%")
-                ->orWhere('country', 'ilike', "%{$search}%");
+            foreach (['title', 'description', 'city', 'district', 'country'] as $column) {
+                $searchQuery->orWhereRaw(SearchText::column($column).' LIKE ?', [SearchText::pattern($search)]);
+            }
         });
     }
 

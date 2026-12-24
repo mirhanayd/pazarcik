@@ -313,6 +313,15 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         return static::query()->whereKey($id)->exists();
     }
 
+    public static function adminIds(): array
+    {
+        return static::query()
+            ->whereHas('roles', static fn (Builder $roles): Builder => $roles->where('name', 'admin'))
+            ->pluck('id')
+            ->map(static fn (mixed $id): int => (int) $id)
+            ->all();
+    }
+
     public static function totalCount(): int
     {
         return (int) static::query()->count();

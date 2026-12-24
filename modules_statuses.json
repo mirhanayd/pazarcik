@@ -17,5 +17,6 @@
     "Promotion": true,
     "Offer": true,
     "Page": true,
-    "Kktc": true
+    "Kktc": true,
+    "Store": true
 }

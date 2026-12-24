@@ -26,6 +26,7 @@ class SendPushNotification implements ShouldQueue
 
     public function handle(): void
     {
+        $isOrder = ($this->data['type'] ?? null) === 'order';
         $messages = collect($this->tokens)
             ->filter(static fn (string $token): bool => str_starts_with($token, 'ExponentPushToken[') || str_starts_with($token, 'ExpoPushToken['))
             ->map(fn (string $token): array => [
@@ -34,7 +35,8 @@ class SendPushNotification implements ShouldQueue
                 'body' => $this->body,
                 'data' => $this->data,
                 'sound' => 'default',
-                'channelId' => 'default',
+                'channelId' => $isOrder ? 'orders' : 'default',
+                'priority' => $isOrder ? 'high' : 'default',
             ])
             ->values();
 

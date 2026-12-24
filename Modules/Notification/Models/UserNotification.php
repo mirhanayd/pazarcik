@@ -26,6 +26,8 @@ class UserNotification extends Model
 
     public const TYPE_SAVED_SEARCH = 'saved_search';
 
+    public const TYPE_ORDER = 'order';
+
     protected $table = 'user_notifications';
 
     protected $fillable = [
@@ -124,6 +126,7 @@ class UserNotification extends Model
             self::TYPE_REVIEW => 'star',
             self::TYPE_PROMOTION => 'sparkle',
             self::TYPE_SAVED_SEARCH => 'search',
+            self::TYPE_ORDER => 'bag',
             default => 'bell',
         };
     }

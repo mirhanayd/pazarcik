@@ -44,6 +44,11 @@ final class UserDirectory
         return User::existsById($userId);
     }
 
+    public static function adminIds(): array
+    {
+        return User::adminIds();
+    }
+
     public static function initials(string $name): string
     {
         $parts = preg_split('/\s+/', trim($name)) ?: [];
