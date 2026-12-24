@@ -1,0 +1,400 @@
+#21 5.269   - Installing spatie/guzzle-rate-limiter-middleware (2.2.0): Extracting archive
+#21 5.272   - Installing clue/stream-filter (v1.7.0): Extracting archive
+#21 5.275   - Installing php-http/message (1.16.2): Extracting archive
+#21 5.281   - Installing php-http/promise (1.3.1): Extracting archive
+#21 5.284   - Installing php-http/httplug (2.4.1): Extracting archive
+#21 5.288   - Installing php-http/guzzle7-adapter (1.1.0): Extracting archive
+#21 5.291   - Installing willdurand/geocoder (5.0.0): Extracting archive
+#21 5.296   - Installing geocoder-php/common-http (4.7.0): Extracting archive
+#21 5.299   - Installing geocoder-php/google-maps-provider (4.8.0): Extracting archive
+#21 5.302   - Installing cheesegrits/filament-google-maps (v5.0.2): Extracting archive
+#21 5.341   - Installing clue/redis-protocol (v0.3.2): Extracting archive
+#21 5.345   - Installing dasprid/enum (1.0.7): Extracting archive
+#21 5.348   - Installing doctrine/deprecations (1.2.0): Extracting archive
+#21 5.351   - Installing dutchcodingcompany/filament-developer-logins (2.1.0): Extracting archive
+#21 5.357   - Installing symfony/polyfill-php82 (v1.43.0): Extracting archive
+#21 5.361   - Installing phpseclib/phpseclib (4.0.4): Extracting archive
+#21 5.397   - Installing league/oauth1-client (v1.12.0): Extracting archive
+#21 5.401   - Installing firebase/php-jwt (v7.3.0): Extracting archive
+#21 5.405   - Installing laravel/socialite (v5.33.0): Extracting archive
+#21 5.410   - Installing dutchcodingcompany/filament-socialite (3.3.1): Extracting archive
+#21 5.415   - Installing spatie/temporary-directory (2.4.0): Extracting archive
+#21 5.417   - Installing spatie/image-optimizer (1.10.1): Extracting archive
+#21 5.421   - Installing spatie/image (3.9.10): Extracting archive
+#21 5.427   - Installing maennchen/zipstream-php (3.2.2): Extracting archive
+#21 5.433   - Installing composer/semver (3.6.0): Extracting archive
+#21 5.437   - Installing spatie/laravel-medialibrary (11.23.17): Extracting archive
+#21 5.446   - Installing filament/spatie-laravel-media-library-plugin (v5.12.5): Extracting archive
+#21 5.450   - Installing phpstan/phpdoc-parser (2.6.1): Extracting archive
+#21 5.458   - Installing phpdocumentor/reflection-common (2.2.1): Extracting archive
+#21 5.461   - Installing phpdocumentor/type-resolver (2.1.0): Extracting archive
+#21 5.468   - Installing spatie/laravel-settings (3.10.3): Extracting archive
+#21 5.474   - Installing filament/spatie-laravel-settings-plugin (v5.12.5): Extracting archive
+#21 5.482   - Installing giggsey/libphonenumber-for-php-lite (9.0.45): Extracting archive
+#21 5.523   - Installing spomky-labs/pki-framework (1.6.4): Extracting archive
+#21 5.543   - Installing spomky-labs/aes-key-wrap (v7.0.1): Extracting archive
+#21 5.546   - Installing web-auth/cose-lib (4.9.0): Extracting archive
+#21 5.560   - Installing symfony/serializer (v8.2.1): Extracting archive
+#21 5.572   - Installing symfony/type-info (v8.2.1): Extracting archive
+#21 5.576   - Installing symfony/property-info (v8.2.1): Extracting archive
+#21 5.581   - Installing symfony/property-access (v8.2.1): Extracting archive
+#21 5.585   - Installing symfony/polyfill-php81 (v1.38.1): Extracting archive
+#21 5.588   - Installing spomky-labs/cbor-php (3.5.0): Extracting archive
+#21 5.598   - Installing webmozart/assert (2.6.0): Extracting archive
+#21 5.603   - Installing phpdocumentor/reflection-docblock (6.0.3): Extracting archive
+#21 5.609   - Installing web-auth/webauthn-lib (5.3.18): Extracting archive
+#21 5.621   - Installing mobiledetect/mobiledetectlib (4.11.0): Extracting archive
+#21 5.626   - Installing bacon/bacon-qr-code (v3.1.1): Extracting archive
+#21 5.633   - Installing jeffgreco13/filament-breezy (v3.2.9): Extracting archive
+#21 5.642   - Installing symfony/filesystem (v8.2.1): Extracting archive
+#21 5.646   - Installing mtdowling/jmespath.php (2.11.0): Extracting archive
+#21 5.650   - Installing aws/aws-sdk-php (3.413.1): Extracting archive
+#21 6.013   - Installing laravel/ai (v0.10.3): Extracting archive
+#21 6.037   - Installing symfony/polyfill-intl-icu (v1.44.1): Extracting archive
+#21 6.043   - Installing stripe/stripe-php (v21.3.3): Extracting archive
+#21 6.075   - Installing moneyphp/money (v4.10.0): Extracting archive
+#21 6.081   - Installing laravel/cashier (v16.12.0): Extracting archive
+#21 6.089   - Installing react/event-loop (v1.6.0): Extracting archive
+#21 6.093   - Installing evenement/evenement (v3.0.2): Extracting archive
+#21 6.096   - Installing react/stream (v1.4.0): Extracting archive
+#21 6.100   - Installing react/promise (v3.3.0): Extracting archive
+#21 6.104   - Installing react/cache (v1.2.0): Extracting archive
+#21 6.107   - Installing react/dns (v1.14.0): Extracting archive
+#21 6.112   - Installing react/socket (v1.17.0): Extracting archive
+#21 6.116   - Installing react/promise-timer (v1.11.0): Extracting archive
+#21 6.119   - Installing ratchet/rfc6455 (v0.4.1): Extracting archive
+#21 6.124   - Installing pusher/pusher-php-server (7.3.0): Extracting archive
+#21 6.128   - Installing clue/redis-react (v2.8.0): Extracting archive
+#21 6.131   - Installing laravel/reverb (v1.15.0): Extracting archive
+#21 6.140   - Installing laravel/sanctum (v4.5.0): Extracting archive
+#21 6.144   - Installing nikic/php-parser (v5.10.0): Extracting archive
+#21 6.162   - Installing psy/psysh (v0.12.24): Extracting archive
+#21 6.189   - Installing laravel/tinker (v3.2.0): Extracting archive
+#21 6.192   - Installing mwguerra/filemanager (v2.1.1): Extracting archive
+#21 6.217   - Installing nwidart/laravel-modules (v13.6.0): Extracting archive
+#21 6.235   - Installing spatie/laravel-activitylog (5.1.7): Extracting archive
+#21 6.242   - Installing pxlrbt/filament-activity-log (v3.1.2): Extracting archive
+#21 6.249   - Installing socialiteproviders/manager (4.10.0): Extracting archive
+#21 6.253   - Installing lcobucci/jwt (5.7.0): Extracting archive
+#21 6.259   - Installing lcobucci/clock (3.7.0): Extracting archive
+#21 6.262   - Installing socialiteproviders/apple (5.12.0): Extracting archive
+#21 6.266   - Installing spatie/laravel-permission (8.6.1): Extracting archive
+#21 6.271   - Installing stechstudio/filament-impersonate (v5.7.1): Extracting archive
+#21 6.279   - Installing tapp/filament-country-code-field (v2.1.1): Extracting archive
+#21 6.316   - Installing propaganistas/laravel-phone (6.1.1): Extracting archive
+#21 6.320   - Installing ysfkaya/filament-phone-input (v4.2.7): Extracting archive
+#21 7.727 118 packages you are using are looking for funding.
+#21 7.727 Use the `composer fund` command to find out more!
+#21 DONE 9.6s
+
+#22 [app 1/7] COPY --from=vendor /app/vendor ./vendor
+#22 DONE 3.2s
+
+#23 [app 2/7] COPY . .
+#23 DONE 0.6s
+
+#24 [app 3/7] COPY --from=assets /app/public/build ./public/build
+#24 DONE 0.0s
+
+#25 [app 4/7] COPY deploy/php.ini /usr/local/etc/php/conf.d/zz-pazarcik.ini
+#25 DONE 0.0s
+
+#26 [app 5/7] COPY deploy/Caddyfile /etc/pazarcik/Caddyfile
+#26 DONE 0.0s
+
+#27 [app 6/7] COPY deploy/docker-entrypoint.sh /usr/local/bin/pazarcik-entrypoint
+#27 DONE 0.0s
+
+#28 [app 7/7] RUN rm -f .env bootstrap/cache/*.php     && mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache     && composer dump-autoload --optimize --no-dev --no-scripts     && export APP_KEY="base64:$(head -c 32 /dev/urandom | base64)"     && php artisan package:discover --ansi     && php artisan filament:assets     && php artisan storage:link --force     && rm -f storage/logs/*.log     && chown -R www-data:www-data storage bootstrap/cache /data/caddy /config/caddy     && setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp     && chmod +x /usr/local/bin/pazarcik-entrypoint
+#28 0.265 Generating optimized autoload files
+#28 1.821 Generated optimized autoload files containing 13384 classes
+#28 2.126 
+#28 2.126   [37;44m INFO [39;49m Discovering packages.  
+#28 2.126 
+#28 2.131   a909m/filament-statefusion [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.133   akaunting/laravel-money [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.133   anourvalar/eloquent-serialize [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.133   ariaieboy/filament-currency [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.133   bezhansalleh/filament-language-switch [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.133   blade-ui-kit/blade-heroicons [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.133   blade-ui-kit/blade-icons [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.134   cheesegrits/filament-google-maps [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.134   dutchcodingcompany/filament-developer-logins [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.135   dutchcodingcompany/filament-socialite [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.135   filament/actions [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.136   filament/filament [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.136   filament/forms [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.137   filament/infolists [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.137   filament/notifications [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.138   filament/query-builder [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.138   filament/schemas [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.139   filament/spatie-laravel-settings-plugin [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.139   filament/support [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.140   filament/tables [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.140   filament/widgets [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.141   jeffgreco13/filament-breezy [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.141   kirschbaum-development/eloquent-power-joins [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.142   laravel/ai [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.142   laravel/cashier [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.143   laravel/reverb [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.143   laravel/sanctum [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.144   laravel/socialite [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.144   laravel/tinker [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.145   livewire/livewire [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.145   mwguerra/filemanager [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.146   nesbot/carbon [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.146   nunomaduro/termwind [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.147   nwidart/laravel-modules [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.147   propaganistas/laravel-phone [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.148   pxlrbt/filament-activity-log [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.148   ryangjchandler/blade-capture-directive [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.149   socialiteproviders/manager [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.149   spatie/laravel-activitylog [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.150   spatie/laravel-medialibrary [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.150   spatie/laravel-model-states [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.151   spatie/laravel-permission [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.151   spatie/laravel-settings [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.152   spatie/php-structure-discoverer [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.152   stechstudio/filament-impersonate [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.152   tapp/filament-country-code-field [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.153   ysfkaya/filament-phone-input [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#28 2.153 
+#28 2.464   ⇂ public/js/cheesegrits/filament-google-maps/components/filament-google-maps-geocomplete.js  
+#28 2.464   ⇂ public/js/cheesegrits/filament-google-maps/components/filament-google-maps-field.js  
+#28 2.464   ⇂ public/js/cheesegrits/filament-google-maps/components/filament-google-maps-widget.js  
+#28 2.464   ⇂ public/js/cheesegrits/filament-google-maps/components/filament-google-maps-entry.js  
+#28 2.464   ⇂ public/js/cheesegrits/filament-google-maps/components/filament-google-maps-geocomplete.js  
+#28 2.464   ⇂ public/js/cheesegrits/filament-google-maps/components/filament-google-maps-field.js  
+#28 2.464   ⇂ public/js/cheesegrits/filament-google-maps/components/filament-google-maps-widget.js  
+#28 2.464   ⇂ public/js/cheesegrits/filament-google-maps/components/filament-google-maps-entry.js  
+#28 2.464   ⇂ public/js/filament/forms/components/builder.js  
+#28 2.464   ⇂ public/js/filament/forms/components/checkbox-list.js  
+#28 2.464   ⇂ public/js/filament/forms/components/code-editor.js  
+#28 2.464   ⇂ public/js/filament/forms/components/color-picker.js  
+#28 2.464   ⇂ public/js/filament/forms/components/date-time-picker.js  
+#28 2.464   ⇂ public/js/filament/forms/components/file-upload.js  
+#28 2.464   ⇂ public/js/filament/forms/components/js-field.js  
+#28 2.464   ⇂ public/js/filament/forms/components/key-value.js  
+#28 2.464   ⇂ public/js/filament/forms/components/markdown-editor.js  
+#28 2.464   ⇂ public/js/filament/forms/components/repeater.js  
+#28 2.464   ⇂ public/js/filament/forms/components/rich-editor.js  
+#28 2.464   ⇂ public/js/filament/forms/components/select.js  
+#28 2.464   ⇂ public/js/filament/forms/components/slider.js  
+#28 2.464   ⇂ public/js/filament/forms/components/tags-input.js  
+#28 2.464   ⇂ public/js/filament/forms/components/textarea.js  
+#28 2.464   ⇂ public/js/filament/forms/components/text-input/password-reveal.js  
+#28 2.464   ⇂ public/js/filament/forms/components/toggle-buttons.js  
+#28 2.464   ⇂ public/js/filament/schemas/components/actions.js  
+#28 2.464   ⇂ public/js/filament/schemas/components/js-component.js  
+#28 2.464   ⇂ public/js/filament/schemas/components/tabs.js  
+#28 2.464   ⇂ public/js/filament/schemas/components/wizard.js  
+#28 2.464   ⇂ public/js/filament/tables/components/columns/checkbox.js  
+#28 2.464   ⇂ public/js/filament/tables/components/columns/select.js  
+#28 2.464   ⇂ public/js/filament/tables/components/columns/text-input.js  
+#28 2.464   ⇂ public/js/filament/tables/components/columns/toggle.js  
+#28 2.464   ⇂ public/js/filament/widgets/components/chart.js  
+#28 2.464   ⇂ public/js/filament/widgets/components/js-widget.js  
+#28 2.464   ⇂ public/js/filament/widgets/components/stats-overview/stat/chart.js  
+#28 2.464   ⇂ public/js/ysfkaya/filament-phone-input/components/filament-phone-input.js  
+#28 2.464   ⇂ public/fonts/filament/filament/inter/index.css  
+#28 2.464   ⇂ public/fonts/filament/filament/inter/inter-cyrillic-ext-wght-normal-RDJLJC7W.woff2  
+#28 2.464   ⇂ public/fonts/filament/filament/inter/inter-cyrillic-wght-normal-AEIMKLZJ.woff2  
+#28 2.464   ⇂ public/fonts/filament/filament/inter/inter-greek-ext-wght-normal-VYKKCRCB.woff2  
+#28 2.464   ⇂ public/fonts/filament/filament/inter/inter-greek-wght-normal-BLU4I5SU.woff2  
+#28 2.464   ⇂ public/fonts/filament/filament/inter/inter-latin-ext-wght-normal-UHIVCJJC.woff2  
+#28 2.464   ⇂ public/fonts/filament/filament/inter/inter-latin-wght-normal-BYOWESKO.woff2  
+#28 2.464   ⇂ public/fonts/filament/filament/inter/inter-vietnamese-wght-normal-WBZBF442.woff2  
+#28 2.464   ⇂ public/js/filament/actions/actions.js  
+#28 2.464   ⇂ public/js/filament/filament/app.js  
+#28 2.464   ⇂ public/js/filament/filament/echo.js  
+#28 2.464   ⇂ public/js/filament/notifications/notifications.js  
+#28 2.464   ⇂ public/js/filament/schemas/schemas.js  
+#28 2.464   ⇂ public/js/filament/support/support.js  
+#28 2.464   ⇂ public/js/filament/tables/tables.js  
+#28 2.464   ⇂ public/jsfilament-breezy.js  
+#28 2.464   ⇂ public/css/filament-socialite/filament-socialite-styles.css  
+#28 2.464   ⇂ public/css/mwguerra/filemanager/filemanager.css  
+#28 2.464   ⇂ public/css/tapp/filament-country-code-field/countrycode.css  
+#28 2.464   ⇂ public/css/ysfkaya/filament-phone-input/filament-phone-input.css  
+#28 2.464   ⇂ public/css/filament/filament/app.css  
+#28 2.465 
+#28 2.465    INFO  Successfully published assets!  
+#28 2.465 
+#28 2.764 
+#28 2.764    INFO  The [public/storage] link has been connected to [storagepublic].  
+#28 2.764 
+#28 DONE 3.2s
+
+#29 exporting to image
+#29 exporting layers
+#29 exporting layers 5.7s done
+#29 exporting manifest sha256:75f039694189143ea56ad6f02e742d5b6189fe189936e243179695040271c1e4 done
+#29 exporting config sha256:8056fd5eb0deb7d6052d548966c1e793335c9acb7ca834d3eb9b1e2c0b4643ca done
+#29 exporting attestation manifest sha256:8d72404c9833062cd920c4da0293d03d64c424935882a51aa17615b6b0bb2d25 done
+#29 exporting manifest list sha256:9fe2aab7923f1be2821d9598110d455adce9e54d3527e9c60578071272f3516a done
+#29 naming to docker.io/library/pazarcik-app:latest done
+#29 unpacking to docker.io/library/pazarcik-app:latest
+#29 unpacking to docker.io/library/pazarcik-app:latest 3.8s done
+#29 DONE 9.6s
+
+#30 resolving provenance for metadata file
+#30 DONE 0.0s
+ Image pazarcik-app:latest Built 
+[pazarcik 20:19:10] starting services
+ Image postgres:16-alpine Pulling 
+ Image postgres:16-alpine Pulling 
+ 0b8a90c2df3c Pulling fs layer 0B
+ f13777ce9bf7 Pulling fs layer 0B
+ 5cc3e427388f Pulling fs layer 0B
+ 13b47050507d Pulling fs layer 0B
+ a2b870166818 Pulling fs layer 0B
+ a748ab29c343 Pulling fs layer 0B
+ 59224c287858 Pulling fs layer 0B
+ eb01f9050cf3 Pulling fs layer 0B
+ 365c3ede7f06 Pulling fs layer 0B
+ 365c3ede7f06 Download complete 0B
+ 0b8a90c2df3c Download complete 0B
+ eb01f9050cf3 Download complete 0B
+ 5cc3e427388f Download complete 0B
+ 13b47050507d Download complete 0B
+ a748ab29c343 Download complete 0B
+ 59224c287858 Download complete 0B
+ f13777ce9bf7 Downloading 25.17MB
+ 5cc3e427388f Pull complete 0B
+ a2b870166818 Download complete 0B
+ f13777ce9bf7 Downloading 53.48MB
+ 365c3ede7f06 Pull complete 0B
+ eb01f9050cf3 Pull complete 0B
+ a2b870166818 Pull complete 0B
+ 0b8a90c2df3c Pulling fs layer 0B
+ f13777ce9bf7 Pulling fs layer 0B
+ 13b47050507d Pulling fs layer 0B
+ 59224c287858 Pulling fs layer 0B
+ a748ab29c343 Pulling fs layer 0B
+ 833920ac52e1 Download complete 0B
+ f13777ce9bf7 Downloading 81.79MB
+ 13b47050507d Download complete 0B
+ 59224c287858 Download complete 0B
+ a748ab29c343 Download complete 0B
+ 833920ac52e1 Download complete 0B
+ 5915dedcc4b4 Downloading 619kB
+ 0b8a90c2df3c Download complete 0B
+ f13777ce9bf7 Downloading 81.79MB
+ f13777ce9bf7 Downloading 112.2MB
+ 5915dedcc4b4 Download complete 0B
+ 5915dedcc4b4 Download complete 0B
+ f13777ce9bf7 Downloading 112.2MB
+ f13777ce9bf7 Downloading 114.2MB
+ f13777ce9bf7 Downloading 114.2MB
+ f13777ce9bf7 Downloading 114.2MB
+ f13777ce9bf7 Downloading 114.2MB
+ f13777ce9bf7 Downloading 114.2MB
+ f13777ce9bf7 Downloading 114.2MB
+ f13777ce9bf7 Downloading 114.2MB
+ f13777ce9bf7 Downloading 114.2MB
+ f13777ce9bf7 Downloading 114.2MB
+ f13777ce9bf7 Downloading 114.2MB
+ f13777ce9bf7 Download complete 0B
+ f13777ce9bf7 Download complete 0B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 1B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ f13777ce9bf7 Extracting 2B
+ 0b8a90c2df3c Pull complete 0B
+ 13b47050507d Pull complete 0B
+ 13b47050507d Pull complete 0B
+ 59224c287858 Pull complete 0B
+ a748ab29c343 Pull complete 0B
+ a748ab29c343 Pull complete 0B
+ 59224c287858 Pull complete 0B
+ f13777ce9bf7 Pull complete 0B
+ 0b8a90c2df3c Pull complete 0B
+ f13777ce9bf7 Pull complete 0B
+ Image postgres:16-alpine Pulled 
+ Image postgres:16-alpine Pulled 
+ Network pazarcik_default Creating 
+ Network pazarcik_default Created 
+ Volume pazarcik_pgdata Creating 
+ Volume pazarcik_pgdata Created 
+ Volume pazarcik_storage Creating 
+ Volume pazarcik_storage Created 
+ Volume pazarcik_logs Creating 
+ Volume pazarcik_logs Created 
+ Volume pazarcik_caddy_data Creating 
+ Volume pazarcik_caddy_data Created 
+ Volume pazarcik_caddy_config Creating 
+ Volume pazarcik_caddy_config Created 
+ Container pazarcik-db-1 Creating 
+ Container pazarcik-db-1 Created 
+ Container pazarcik-backup-1 Creating 
+ Container pazarcik-migrate-1 Creating 
+ Container pazarcik-backup-1 Created 
+ Container pazarcik-migrate-1 Created 
+ Container pazarcik-queue-1 Creating 
+ Container pazarcik-scheduler-1 Creating 
+ Container pazarcik-web-1 Creating 
+ Container pazarcik-reverb-1 Creating 
+ Container pazarcik-queue-1 Created 
+ Container pazarcik-reverb-1 Created 
+ Container pazarcik-web-1 Created 
+ Container pazarcik-scheduler-1 Created 
+ Container pazarcik-db-1 Starting 
+ Container pazarcik-db-1 Started 
+ Container pazarcik-db-1 Waiting 
+ Container pazarcik-db-1 Waiting 
+ Container pazarcik-db-1 Healthy 
+ Container pazarcik-db-1 Healthy 
+ Container pazarcik-backup-1 Starting 
+ Container pazarcik-migrate-1 Starting 
+ Container pazarcik-backup-1 Started 
+ Container pazarcik-migrate-1 Started 
+ Container pazarcik-migrate-1 Waiting 
+ Container pazarcik-migrate-1 Waiting 
+ Container pazarcik-migrate-1 Waiting 
+ Container pazarcik-migrate-1 Waiting 
+ Container pazarcik-migrate-1 Exited 
+ Container pazarcik-reverb-1 Starting 
+ Container pazarcik-migrate-1 Exited 
+ Container pazarcik-queue-1 Starting 
+ Container pazarcik-migrate-1 Exited 
+ Container pazarcik-web-1 Starting 
+ Container pazarcik-migrate-1 Exited 
+ Container pazarcik-scheduler-1 Starting 
+ Container pazarcik-scheduler-1 Started 
+ Container pazarcik-queue-1 Started 
+ Container pazarcik-reverb-1 Started 
+Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint pazarcik-web-1 (0db227eb8f5967a7c02ae527b76c12d645bfd1bb99bc0eba90828cd8cc7ad8e8): failed to bind host port 0.0.0.0:443/tcp: address already in use
