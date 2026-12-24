@@ -314,6 +314,10 @@
     display: none;
 }
 
+.thread__error {
+    padding: var(--space-2) var(--space-4) 0;
+}
+
 @media (min-width: 64rem) {
     .panel-layout {
         grid-template-columns: 232px minmax(0, 1fr);

@@ -10,10 +10,11 @@
     $favoriteCount = max(0, (int) ($account['favorites'] ?? 0));
     $badge = static fn (int $count): string => $count > 99 ? '99+' : (string) $count;
     $navCategories = collect($headerNavCategories ?? [])->values();
-    $countries = collect($headerLocationCountries ?? [])->values();
-    $citiesUrl = \Illuminate\Support\Facades\Route::has('locations.cities')
-        ? route('locations.cities', ['country' => '__COUNTRY__'], false)
-        : '';
+    $cities = collect($headerCities ?? []);
+    $activeCity = $cities->firstWhere('id', request()->integer('city'));
+    $browseQuery = request()->routeIs('listings.index')
+        ? request()->except(['country', 'city', 'district', 'page'])
+        : [];
     $locales = config('app.available_locales', ['en']);
     $localeNames = [
         'en' => 'English', 'tr' => 'Türkçe', 'ar' => 'العربية', 'zh' => '中文',
@@ -49,7 +50,9 @@
     @vite(['resources/ts/app.ts'])
     @livewireStyles
 </head>
-<body data-inbox-channel="{{ $isAuthenticated ? 'users.'.auth()->id().'.inbox' : '' }}">
+<body
+    @foreach(($realtime ?? null) ?: [] as $name => $value) data-realtime-{{ $name }}="{{ $value }}" @endforeach
+>
 
 @unless($chromeless)
 <header class="site-header" data-sticky-header>
@@ -100,38 +103,17 @@
                 <details class="menu site-header__desktop-only" data-disclosure>
                     <summary class="location-trigger">
                         <x-ui.icon name="map-pin"/>
-                        <span data-location-label>{{ __('site::messages.all_locations') }}</span>
+                        <span>{{ $activeCity['name'] ?? __('site::messages.all_locations') }}</span>
                         <x-ui.icon name="chevron-down"/>
                     </summary>
-                    <div
-                        class="menu__panel menu__panel--wide"
-                        data-location-picker
-                        data-cities-url="{{ $citiesUrl }}"
-                        data-location-fallback="{{ __('site::messages.all_locations') }}"
-                    >
-                        <div class="field">
-                            <label class="field__label" for="header-country">{{ __('site::messages.country') }}</label>
-                            <select id="header-country" class="select" data-location-country>
-                                <option value="">{{ __('site::messages.all_countries') }}</option>
-                                @foreach($countries as $country)
-                                    <option
-                                        value="{{ $country['id'] }}"
-                                        data-code="{{ strtoupper($country['code'] ?? '') }}"
-                                        data-name="{{ $country['name'] }}"
-                                    >{{ $country['name'] }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label class="field__label" for="header-city">{{ __('site::messages.city') }}</label>
-                            <select id="header-city" class="select" data-location-city disabled>
-                                <option value="">{{ __('site::messages.all_cities') }}</option>
-                            </select>
-                        </div>
-                        <p class="field__hint" data-location-status>{{ __('site::messages.location_hint') }}</p>
-                        <button type="button" class="button button--primary button--block" data-location-apply>
-                            {{ __('site::messages.apply') }}
-                        </button>
+                    <div class="menu__panel">
+                        <a href="{{ route('listings.index', $browseQuery) }}" class="menu__item">{{ __('site::messages.all_locations') }}</a>
+                        @foreach($cities as $city)
+                            <a href="{{ route('listings.index', [...$browseQuery, 'city' => $city['id']]) }}" class="menu__item">
+                                <span>{{ $city['name'] }}</span>
+                                @if($activeCity === $city)<x-ui.icon name="check"/>@endif
+                            </a>
+                        @endforeach
                     </div>
                 </details>
 

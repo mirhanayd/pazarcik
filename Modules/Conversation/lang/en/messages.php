@@ -16,4 +16,10 @@ return [
     'own_listing' => 'You cannot message your own listing.',
     'empty_message' => 'Message cannot be empty.',
     'message_sent' => 'Message sent.',
+    'conversation_started' => 'Conversation started.',
+    'send_failed' => 'The message was not sent. Please try again.',
+    'quick_hello' => 'Hi',
+    'quick_available' => 'Is this listing still available?',
+    'quick_best_price' => 'What is your best price?',
+    'quick_thanks' => 'Thanks',
 ];

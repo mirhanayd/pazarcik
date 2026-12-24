@@ -49,6 +49,11 @@
     background: var(--ink-50);
 }
 
+.button--secondary.is-active svg {
+    color: var(--critical);
+    fill: currentColor;
+}
+
 .button--ghost {
     background: transparent;
     color: var(--ink-700);

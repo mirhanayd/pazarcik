@@ -36,4 +36,9 @@ return [
     'delete_account_lead' => 'This permanently removes your account and listings.',
     'delete_confirm' => 'Delete my account',
     'seller_since' => 'Seller since :date',
+    'accept_terms' => 'I accept the terms of use and the privacy policy',
+    'terms' => 'Terms of use',
+    'privacy' => 'Privacy policy',
+    'profile_updated' => 'Your profile has been updated.',
+    'password_updated' => 'Your password has been updated.',
 ];

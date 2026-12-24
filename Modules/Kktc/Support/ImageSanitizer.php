@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kktc\Support;
 
+use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -21,6 +22,7 @@ class ImageSanitizer
                 throw new \RuntimeException('Unsupported image.');
             }
 
+            $source = self::upright($source, (string) $file->getRealPath());
             $width = imagesx($source);
             $height = imagesy($source);
             $scale = min(1, self::MAX_EDGE / max($width, $height));
@@ -46,5 +48,27 @@ class ImageSanitizer
         } catch (Throwable) {
             throw ValidationException::withMessages([$field => [__('kktc::api.image_unreadable')]]);
         }
+    }
+
+    private static function upright(GdImage $image, string $path): GdImage
+    {
+        $metadata = @exif_read_data($path);
+        $orientation = (int) ($metadata['Orientation'] ?? 1);
+        $angle = match ($orientation) {
+            3, 4 => 180,
+            5, 6 => 270,
+            7, 8 => 90,
+            default => 0,
+        };
+
+        if ($angle !== 0) {
+            $image = imagerotate($image, $angle, 0);
+        }
+
+        if (in_array($orientation, [2, 4, 5, 7], true)) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        }
+
+        return $image;
     }
 }

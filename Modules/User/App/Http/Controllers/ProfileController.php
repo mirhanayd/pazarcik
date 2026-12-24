@@ -9,6 +9,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Modules\User\App\Models\Profile;
+use Modules\User\App\Models\User;
 
 class ProfileController extends Controller
 {
@@ -19,21 +21,23 @@ class ProfileController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
+        $request->merge(['email' => User::normalizeEmail($request->string('email')->toString())]);
+
         $validated = $request->validateWithBag('updateProfile', [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:80'],
             'email' => [
                 'required',
                 'string',
-                'lowercase',
                 'email',
-                'max:255',
-                Rule::unique('users')->ignore($request->user()->id),
+                'max:190',
+                Rule::unique('users')->ignore($request->user()->id)->withoutTrashed(),
             ],
+            'phone' => ['nullable', 'string', Profile::PHONE_RULE],
         ]);
 
         $request->user()->updateProfile($validated);
 
-        return redirect()->route('panel.profile.edit')->with('status', 'profile-updated');
+        return redirect()->route('panel.profile.edit')->with('success', __('user::messages.profile_updated'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -45,7 +49,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         Auth::logout();
-        $user->delete();
+        $user->closeAccount();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

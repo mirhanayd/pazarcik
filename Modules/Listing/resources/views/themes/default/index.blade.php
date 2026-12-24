@@ -42,7 +42,7 @@
                 <form method="POST" action="{{ route('favorites.searches.store') }}">
                     @csrf
                     <input type="hidden" name="search" value="{{ $search }}">
-                    <input type="hidden" name="category" value="{{ $categoryId }}">
+                    <input type="hidden" name="category_id" value="{{ $categoryId }}">
                     <button type="submit" class="button button--secondary button--small" @disabled($isCurrentSearchSaved)>
                         <x-ui.icon name="heart"/>
                         <span>{{ $isCurrentSearchSaved ? __('site::messages.saved') : __('site::messages.save') }}</span>
@@ -83,35 +83,43 @@
 
                         <div class="filter-group">
                             <p class="filter-group__title">{{ __('site::messages.location') }}</p>
-                            <div class="field">
-                                <label class="field__label" for="filter-country">{{ __('site::messages.country') }}</label>
-                                <select id="filter-country" name="country" class="select">
-                                    <option value="">{{ __('site::messages.all_countries') }}</option>
-                                    @foreach($countries as $country)
-                                        <option value="{{ $country->getKey() }}" @selected($countryId === (int) $country->getKey())>{{ $country->getAttribute('name') }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
+                            @if($countries->count() > 1)
+                                <div class="field">
+                                    <label class="field__label" for="filter-country">{{ __('site::messages.country') }}</label>
+                                    <select id="filter-country" name="country" class="select">
+                                        <option value="">{{ __('site::messages.all_countries') }}</option>
+                                        @foreach($countries as $country)
+                                            <option value="{{ $country->getKey() }}" @selected($countryId === (int) $country->getKey())>{{ $country->getAttribute('name') }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @endif
                             <div class="field">
                                 <label class="field__label" for="filter-city">{{ __('site::messages.city') }}</label>
-                                <select id="filter-city" name="city" class="select" @disabled($cities->isEmpty())>
+                                <select
+                                    id="filter-city"
+                                    name="city"
+                                    class="select"
+                                    data-dependent-source
+                                    data-dependent-target="filter-district"
+                                    data-dependent-url="{{ route('locations.districts', ['city' => '__VALUE__'], false) }}"
+                                    @disabled($cities->isEmpty())
+                                >
                                     <option value="">{{ __('site::messages.all_cities') }}</option>
                                     @foreach($cities as $city)
                                         <option value="{{ $city->getKey() }}" @selected($cityId === (int) $city->getKey())>{{ $city->getAttribute('name') }}</option>
                                     @endforeach
                                 </select>
                             </div>
-                            @if(($districts ?? []) !== [])
-                                <div class="field">
-                                    <label class="field__label" for="filter-district">{{ __('kktc::web.village') }}</label>
-                                    <select id="filter-district" name="district" class="select">
-                                        <option value="">{{ __('kktc::web.all_villages') }}</option>
-                                        @foreach($districts as $district)
-                                            <option value="{{ $district['id'] }}" @selected(($districtId ?? null) === $district['id'])>{{ $district['name'] }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            @endif
+                            <div class="field">
+                                <label class="field__label" for="filter-district">{{ __('kktc::web.village') }}</label>
+                                <select id="filter-district" name="district" class="select" data-placeholder="{{ __('kktc::web.all_villages') }}" @disabled($districts === [])>
+                                    <option value="">{{ __('kktc::web.all_villages') }}</option>
+                                    @foreach($districts as $district)
+                                        <option value="{{ $district['id'] }}" @selected($districtId === $district['id'])>{{ $district['name'] }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
 
                         <div class="filter-group">

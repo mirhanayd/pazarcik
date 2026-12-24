@@ -14,11 +14,13 @@ use Illuminate\Support\ServiceProvider;
 use Modules\Kktc\Console\CreateAdminCommand;
 use Modules\Kktc\Http\Middleware\SetApiLocale;
 use Modules\Kktc\Jobs\ModerateListing;
+use Modules\Kktc\Models\DeviceToken;
 use Modules\Kktc\Models\Neighborhood;
 use Modules\Kktc\Support\KktcLocations;
 use Modules\Listing\Models\Listing;
 use Modules\Location\Models\City;
 use Modules\Location\Models\District;
+use Modules\User\App\Models\User;
 
 class KktcServiceProvider extends ServiceProvider
 {
@@ -41,6 +43,7 @@ class KktcServiceProvider extends ServiceProvider
         $this->registerCacheInvalidation();
         $this->registerLocationSync();
         $this->registerModerationHook();
+        $this->registerAccountCleanup();
 
         Route::middleware(['api', SetApiLocale::class, 'throttle:kktc-api'])
             ->prefix('api/v1')
@@ -103,6 +106,11 @@ class KktcServiceProvider extends ServiceProvider
                 $listing->forceFill($location);
             }
         });
+    }
+
+    private function registerAccountCleanup(): void
+    {
+        User::deleted(static fn (User $user): mixed => DeviceToken::forgetUser((int) $user->getKey()));
     }
 
     private function registerModerationHook(): void

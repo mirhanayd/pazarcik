@@ -20,6 +20,16 @@
         @method('PUT')
 
         <div class="field">
+            <label class="field__label" for="video-listing">{{ __('promotion::messages.select_listing') }}</label>
+            <select id="video-listing" name="listing_id" class="select" required>
+                @foreach($listingOptions as $listingOption)
+                    <option value="{{ $listingOption->getKey() }}" @selected((int) old('listing_id', $video->getAttribute('listing_id')) === (int) $listingOption->getKey())>{{ $listingOption->getAttribute('title') }}</option>
+                @endforeach
+            </select>
+            @error('listing_id')<p class="field__error">{{ $message }}</p>@enderror
+        </div>
+
+        <div class="field">
             <label class="field__label" for="video-title">{{ __('panel::messages.title') }}</label>
             <input id="video-title" type="text" name="title" value="{{ old('title', $video->getAttribute('title')) }}" class="input" maxlength="120">
             @error('title')<p class="field__error">{{ $message }}</p>@enderror

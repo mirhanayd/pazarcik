@@ -16,4 +16,10 @@ return [
     'own_listing' => 'Kendi ilanınıza mesaj gönderemezsiniz.',
     'empty_message' => 'Mesaj boş olamaz.',
     'message_sent' => 'Mesaj gönderildi.',
+    'conversation_started' => 'Sohbet başlatıldı.',
+    'send_failed' => 'Mesaj gönderilemedi. Tekrar deneyin.',
+    'quick_hello' => 'Merhaba',
+    'quick_available' => 'Bu ilan hâlâ satılık mı?',
+    'quick_best_price' => 'Son fiyatınız nedir?',
+    'quick_thanks' => 'Teşekkürler',
 ];

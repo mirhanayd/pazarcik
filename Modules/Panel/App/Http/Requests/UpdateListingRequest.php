@@ -28,16 +28,4 @@ class UpdateListingRequest extends FormRequest
             'expires_at' => ['nullable', 'date'],
         ];
     }
-
-    public function messages(): array
-    {
-        return [
-            'title.required' => 'Listing title is required.',
-            'price.numeric' => 'Listing price must be numeric.',
-            'status.required' => 'Listing status is required.',
-            'status.in' => 'Listing status is invalid.',
-            'contact_email.email' => 'Contact email must be valid.',
-            'expires_at.date' => 'Expiry date must be a valid date.',
-        ];
-    }
 }

@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Jeffgreco13\FilamentBreezy\Traits\TwoFactorAuthenticatable;
@@ -73,18 +75,31 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             ?? throw new \RuntimeException('The seeded demo login user could not be found.');
     }
 
+    public static function normalizeEmail(string $email): string
+    {
+        return mb_strtolower(trim($email));
+    }
+
     public static function registerFrom(array $data): self
     {
-        return static::query()->create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => $data['password'],
-        ]);
+        return DB::transaction(static function () use ($data): self {
+            $user = static::query()->create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => $data['password'],
+            ]);
+
+            if (filled($data['phone'] ?? null)) {
+                Profile::rememberPhone($user, $data['phone']);
+            }
+
+            return $user;
+        });
     }
 
     public static function ensureAdmin(string $email, string $name, string $password): self
     {
-        $user = static::query()->firstOrNew(['email' => $email]);
+        $user = static::query()->firstOrNew(['email' => static::normalizeEmail($email)]);
 
         if (! $user->exists) {
             $user->name = $name;
@@ -99,11 +114,26 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function updateProfile(array $data): void
     {
-        $this->fill($data);
+        $this->fill(Arr::except($data, ['phone']));
         if ($this->isDirty('email')) {
             $this->email_verified_at = null;
         }
         $this->save();
+
+        if (array_key_exists('phone', $data)) {
+            Profile::rememberPhone($this, $data['phone']);
+        }
+    }
+
+    public function closeAccount(): void
+    {
+        DB::transaction(function (): void {
+            $this->listings()->get()->each->delete();
+            $this->tokens()->delete();
+            $this->profile()->delete();
+            $this->forceFill(['email' => 'deleted+'.$this->getKey().'+'.now()->timestamp.'@deleted.invalid'])->save();
+            $this->delete();
+        });
     }
 
     public function resetPassword(string $password): void
@@ -338,11 +368,19 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     public function loadPanelProfile(): self
     {
         $userId = (int) $this->getKey();
+        $details = [
+            'listings_count' => Listing::query()->ownedByUser($userId)->count(),
+            'favorite_listings_count' => FavoriteListing::countForUser($userId),
+            'favorite_sellers_count' => FavoriteSeller::countForUser($userId),
+            'favorite_searches_count' => FavoriteSearch::query()->where('user_id', $userId)->count(),
+            'phone' => Profile::phoneForUser($this),
+        ];
 
-        $this->setAttribute('listings_count', Listing::query()->ownedByUser($userId)->count());
-        $this->setAttribute('favorite_listings_count', FavoriteListing::countForUser($userId));
-        $this->setAttribute('favorite_sellers_count', FavoriteSeller::countForUser($userId));
-        $this->setAttribute('favorite_searches_count', FavoriteSearch::query()->where('user_id', $userId)->count());
+        foreach ($details as $attribute => $value) {
+            $this->setAttribute($attribute, $value);
+        }
+
+        $this->syncOriginalAttributes(array_keys($details));
 
         return $this;
     }

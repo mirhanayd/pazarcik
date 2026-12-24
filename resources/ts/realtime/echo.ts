@@ -1,75 +1,67 @@
-import type { InboxMessagePayload } from '../core/types';
+import type Echo from 'laravel-echo';
 
-type InboxListener = (payload: InboxMessagePayload) => void;
+export type UserChannel = 'inbox' | 'orders';
 
-interface EchoChannel {
-    listen: (event: string, handler: (payload: unknown) => void) => EchoChannel;
+interface RealtimeSettings {
+    readonly user: string;
+    readonly key: string;
+    readonly host: string;
+    readonly port: number;
+    readonly secure: boolean;
 }
 
-interface EchoClient {
-    private: (channel: string) => EchoChannel;
-}
+let connection: Promise<Echo<'reverb'>> | null = null;
 
-declare global {
-    interface Window {
-        Echo?: EchoClient;
-    }
-}
+function readSettings(): RealtimeSettings | null {
+    const { realtimeUser, realtimeKey, realtimeHost, realtimePort, realtimeScheme } = document.body.dataset;
 
-const listeners = new Set<InboxListener>();
-let connected = false;
-
-function isInboxPayload(value: unknown): value is InboxMessagePayload {
-    if (typeof value !== 'object' || value === null) {
-        return false;
+    if (realtimeUser === undefined || realtimeKey === undefined || realtimeHost === undefined) {
+        return null;
     }
 
-    const candidate = value as Record<string, unknown>;
-
-    return (
-        typeof candidate['conversationId'] === 'number' &&
-        typeof candidate['body'] === 'string' &&
-        typeof candidate['senderId'] === 'number' &&
-        typeof candidate['createdAt'] === 'string'
-    );
+    return {
+        user: realtimeUser,
+        key: realtimeKey,
+        host: realtimeHost,
+        port: Number(realtimePort ?? 443),
+        secure: realtimeScheme === 'https',
+    };
 }
 
-function channelName(): string | null {
-    const value = document.body.dataset['inboxChannel'];
+async function open(settings: RealtimeSettings): Promise<Echo<'reverb'>> {
+    const [{ default: Client }, { default: Pusher }] = await Promise.all([import('laravel-echo'), import('pusher-js')]);
 
-    return value === undefined || value === '' ? null : value;
-}
-
-function connect(): void {
-    if (connected) {
-        return;
-    }
-
-    const client = window.Echo;
-    const channel = channelName();
-
-    if (client === undefined || channel === null) {
-        return;
-    }
-
-    connected = true;
-
-    client.private(channel).listen('.inbox.message', (payload: unknown) => {
-        if (!isInboxPayload(payload)) {
-            return;
-        }
-
-        for (const listener of listeners) {
-            listener(payload);
-        }
+    return new Client({
+        broadcaster: 'reverb',
+        Pusher,
+        key: settings.key,
+        wsHost: settings.host,
+        wsPort: settings.port,
+        wssPort: settings.port,
+        forceTLS: settings.secure,
+        enabledTransports: ['ws', 'wss'],
     });
 }
 
-export function subscribeToInbox(listener: InboxListener): () => void {
-    listeners.add(listener);
-    connect();
+export function subscribe<T>(
+    channel: UserChannel,
+    event: string,
+    guard: (payload: unknown) => payload is T,
+    listener: (payload: T) => void,
+): void {
+    const settings = readSettings();
 
-    return (): void => {
-        listeners.delete(listener);
-    };
+    if (settings === null) {
+        return;
+    }
+
+    connection ??= open(settings);
+
+    void connection.then((client) => {
+        client.private(`users.${settings.user}.${channel}`).listen(`.${event}`, (payload: unknown) => {
+            if (guard(payload)) {
+                listener(payload);
+            }
+        });
+    });
 }

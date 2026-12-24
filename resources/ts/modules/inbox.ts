@@ -1,43 +1,28 @@
 import { defineBehavior } from '../core/behavior';
 import { attribute, numericAttribute, query, queryAll, setHidden, setText, toggleClass } from '../core/dom';
 import { post } from '../core/http';
-import { subscribeToInbox } from '../realtime/echo';
-import type { InboxMessagePayload } from '../core/types';
+import {
+    isInboxCountsEvent,
+    isInboxMessageEvent,
+    type InboxCountsEvent,
+    type InboxMessage,
+    type InboxMessageEvent,
+} from '../core/types';
+import { subscribe } from '../realtime/echo';
 
-interface SentMessage {
-    readonly id: number;
-    readonly body: string;
-    readonly createdAt: string;
-}
-
-function isSentMessage(value: unknown): value is SentMessage {
-    if (typeof value !== 'object' || value === null) {
-        return false;
-    }
-
-    const candidate = value as Record<string, unknown>;
-
-    return (
-        typeof candidate['id'] === 'number' &&
-        typeof candidate['body'] === 'string' &&
-        typeof candidate['createdAt'] === 'string'
-    );
-}
-
-function appendBubble(list: HTMLElement, body: string, timestamp: string, outgoing: boolean): void {
+function appendBubble(list: HTMLElement, message: InboxMessage): void {
     const item = document.createElement('li');
-    item.className = outgoing ? 'thread__bubble thread__bubble--out' : 'thread__bubble thread__bubble--in';
+    item.className = `thread__bubble ${message.is_mine ? 'thread__bubble--out' : 'thread__bubble--in'}`;
 
     const text = document.createElement('p');
     text.className = 'thread__text';
-    text.textContent = body;
+    text.textContent = message.body;
 
-    const meta = document.createElement('time');
-    meta.className = 'thread__time';
-    meta.dateTime = timestamp;
-    meta.textContent = new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const time = document.createElement('time');
+    time.className = 'thread__time';
+    time.textContent = message.time;
 
-    item.append(text, meta);
+    item.append(text, time);
     list.append(item);
     list.scrollTop = list.scrollHeight;
 }
@@ -50,12 +35,50 @@ export const inboxThread = defineBehavior<HTMLElement>({
         const form = query<HTMLFormElement>('[data-thread-form]', HTMLFormElement, root);
         const field = query<HTMLTextAreaElement>('[data-thread-input]', HTMLTextAreaElement, root);
         const submit = query<HTMLButtonElement>('[data-thread-submit]', HTMLButtonElement, root);
+        const error = query<HTMLElement>('[data-thread-error]', HTMLElement, root);
         const conversationId = numericAttribute(root, 'data-inbox-thread');
-        const endpoint = attribute(root, 'data-thread-endpoint');
+        const readEndpoint = attribute(root, 'data-thread-read');
 
-        if (list === null || form === null || field === null || conversationId === null || endpoint === null) {
+        if (list === null || form === null || field === null || submit === null || error === null || conversationId === null) {
             return;
         }
+
+        const shown = new Set<number>();
+
+        const show = (message: InboxMessage): void => {
+            if (shown.has(message.id)) {
+                return;
+            }
+
+            shown.add(message.id);
+            appendBubble(list, message);
+        };
+
+        const setBusy = (busy: boolean): void => {
+            field.disabled = busy;
+            submit.disabled = busy;
+        };
+
+        const send = async (): Promise<void> => {
+            const message = field.value.trim();
+
+            if (message === '') {
+                return;
+            }
+
+            setBusy(true);
+            const result = await post<unknown>(form.action, { message });
+            const delivered = result.ok && isInboxMessageEvent(result.value);
+            setBusy(false);
+            setHidden(error, delivered);
+
+            if (result.ok && isInboxMessageEvent(result.value)) {
+                field.value = '';
+                show(result.value.message);
+            }
+
+            field.focus();
+        };
 
         list.scrollTop = list.scrollHeight;
 
@@ -66,54 +89,28 @@ export const inboxThread = defineBehavior<HTMLElement>({
             });
         }
 
-        const send = (): void => {
-            const body = field.value.trim();
-
-            if (body === '') {
-                return;
-            }
-
-            field.disabled = true;
-
-            if (submit !== null) {
-                submit.disabled = true;
-            }
-
-            void post<unknown>(endpoint, { body }).then((result) => {
-                field.disabled = false;
-
-                if (submit !== null) {
-                    submit.disabled = false;
-                }
-
-                if (!result.ok || !isSentMessage(result.value)) {
-                    return;
-                }
-
-                field.value = '';
-                appendBubble(list, result.value.body, result.value.createdAt, true);
-                field.focus();
-            });
-        };
-
         form.addEventListener('submit', (event) => {
             event.preventDefault();
-            send();
+            void send();
         });
 
         field.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
+            if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
                 event.preventDefault();
-                send();
+                void send();
             }
         });
 
-        subscribeToInbox((message: InboxMessagePayload) => {
-            if (message.conversationId !== conversationId) {
+        subscribe<InboxMessageEvent>('inbox', 'inbox.message.created', isInboxMessageEvent, (payload) => {
+            if (payload.conversation.id !== conversationId) {
                 return;
             }
 
-            appendBubble(list, message.body, message.createdAt, false);
+            show(payload.message);
+
+            if (!payload.message.is_mine && readEndpoint !== null) {
+                void post<unknown>(readEndpoint);
+            }
         });
     },
 });
@@ -122,13 +119,14 @@ export const inboxBadge = defineBehavior<HTMLElement>({
     name: 'inbox-badge',
     selector: '[data-inbox-badge]',
     mount(badge) {
-        let count = numericAttribute(badge, 'data-inbox-badge') ?? 0;
-
-        subscribeToInbox(() => {
-            count += 1;
+        const paint = (payload: InboxCountsEvent): void => {
+            const count = payload.counts.unread_messages_total;
             setText(badge, count > 99 ? '99+' : String(count));
-            setHidden(badge, false);
-        });
+            setHidden(badge, count === 0);
+        };
+
+        subscribe<InboxCountsEvent>('inbox', 'inbox.message.created', isInboxCountsEvent, paint);
+        subscribe<InboxCountsEvent>('inbox', 'inbox.read.updated', isInboxCountsEvent, paint);
     },
 });
 

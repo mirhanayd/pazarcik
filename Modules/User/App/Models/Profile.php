@@ -14,6 +14,8 @@ class Profile extends Model
 {
     use LogsActivity, SoftDeletes;
 
+    public const PHONE_RULE = 'regex:/^\+?[0-9 ()-]{7,24}$/';
+
     protected $fillable = ['user_id', 'avatar', 'bio', 'phone', 'city', 'country', 'website', 'is_verified'];
 
     protected $casts = ['is_verified' => 'boolean'];
@@ -43,5 +45,10 @@ class Profile extends Model
         return static::query()
             ->where('user_id', $user->getKey())
             ->value('phone');
+    }
+
+    public static function rememberPhone(User $user, ?string $phone): void
+    {
+        static::query()->updateOrCreate(['user_id' => $user->getKey()], ['phone' => filled($phone) ? trim($phone) : null]);
     }
 }

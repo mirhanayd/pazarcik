@@ -36,11 +36,7 @@ class RegisterController extends Controller
     {
         $this->redirector->rememberInputTarget($request);
 
-        $user = User::registerFrom([
-            'name' => $request->fullName(),
-            'email' => $request->string('email')->toString(),
-            'password' => $request->string('password')->toString(),
-        ]);
+        $user = User::registerFrom($request->validated());
 
         event(new Registered($user));
 

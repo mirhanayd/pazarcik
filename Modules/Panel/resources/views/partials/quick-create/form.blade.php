@@ -1,12 +1,3 @@
-@php
-    $steps = [
-        1 => __('panel::messages.photos'),
-        2 => __('site::messages.category'),
-        3 => __('site::messages.details'),
-        4 => __('panel::messages.overview'),
-    ];
-@endphp
-
 <div class="shell shell--narrow page">
     <div class="stack stack--loose">
         <header class="stack stack--tight">
@@ -16,7 +7,7 @@
         </header>
 
         <ol class="chip-row" aria-label="{{ __('panel::messages.new_listing') }}">
-            @foreach($steps as $number => $label)
+            @foreach($this->stepLabels() as $number => $label)
                 <li>
                     <button
                         type="button"
@@ -161,23 +152,25 @@
                             @error('description')<p class="field__error">{{ $message }}</p>@enderror
                         </div>
 
-                        <div class="field__row field__row--three">
+                        <div class="field__row {{ count($countries) > 1 ? 'field__row--three' : 'field__row--two' }}">
                             <div class="field">
                                 <label class="field__label" for="listing-price">{{ __('panel::messages.price') }}</label>
                                 <input id="listing-price" type="number" step="0.01" min="0" class="input" wire:model.blur="price">
                                 @error('price')<p class="field__error">{{ $message }}</p>@enderror
                             </div>
 
-                            <div class="field">
-                                <label class="field__label" for="listing-country">{{ __('site::messages.country') }}</label>
-                                <select id="listing-country" class="select" wire:model.live="selectedCountryId">
-                                    <option value="">{{ __('site::messages.all_countries') }}</option>
-                                    @foreach($countries as $country)
-                                        <option value="{{ $country['id'] }}">{{ $country['name'] }}</option>
-                                    @endforeach
-                                </select>
-                                @error('selectedCountryId')<p class="field__error">{{ $message }}</p>@enderror
-                            </div>
+                            @if(count($countries) > 1)
+                                <div class="field">
+                                    <label class="field__label" for="listing-country">{{ __('site::messages.country') }}</label>
+                                    <select id="listing-country" class="select" wire:model.live="selectedCountryId">
+                                        <option value="">{{ __('site::messages.all_countries') }}</option>
+                                        @foreach($countries as $country)
+                                            <option value="{{ $country['id'] }}">{{ $country['name'] }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('selectedCountryId')<p class="field__error">{{ $message }}</p>@enderror
+                                </div>
+                            @endif
 
                             <div class="field">
                                 <label class="field__label" for="listing-city">{{ __('site::messages.city') }}</label>
@@ -304,11 +297,11 @@
                     @endif
 
                     @if($currentStep === 1)
-                        <button type="button" class="button button--primary" wire:click="goToCategoryStep">{{ __('site::messages.apply') }}</button>
+                        <button type="button" class="button button--primary" wire:click="goToCategoryStep">{{ __('panel::messages.next') }}</button>
                     @elseif($currentStep === 2)
-                        <button type="button" class="button button--primary" wire:click="goToDetailsStep">{{ __('site::messages.apply') }}</button>
+                        <button type="button" class="button button--primary" wire:click="goToDetailsStep">{{ __('panel::messages.next') }}</button>
                     @elseif($currentStep === 3)
-                        <button type="button" class="button button--primary" wire:click="goToPreviewStep">{{ __('site::messages.apply') }}</button>
+                        <button type="button" class="button button--primary" wire:click="goToPreviewStep">{{ __('panel::messages.next') }}</button>
                     @else
                         <button type="button" class="button button--primary button--large" wire:click="publishListing" wire:loading.attr="disabled">
                             <span wire:loading.remove wire:target="publishListing">{{ __('site::messages.post_listing_cta') }}</span>

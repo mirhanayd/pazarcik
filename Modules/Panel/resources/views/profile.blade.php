@@ -27,19 +27,19 @@
                 <div class="field">
                     <label class="field__label" for="profile-name">{{ __('user::messages.name') }}</label>
                     <input id="profile-name" type="text" name="name" value="{{ old('name', $user->getAttribute('name')) }}" class="input" required>
-                    @error('name')<p class="field__error">{{ $message }}</p>@enderror
+                    @error('name', 'updateProfile')<p class="field__error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="field">
                     <label class="field__label" for="profile-email">{{ __('user::messages.email') }}</label>
                     <input id="profile-email" type="email" name="email" value="{{ old('email', $user->getAttribute('email')) }}" class="input" required>
-                    @error('email')<p class="field__error">{{ $message }}</p>@enderror
+                    @error('email', 'updateProfile')<p class="field__error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="field">
                     <label class="field__label" for="profile-phone">{{ __('user::messages.phone') }}</label>
                     <input id="profile-phone" type="tel" name="phone" value="{{ old('phone', $user->getAttribute('phone')) }}" class="input">
-                    @error('phone')<p class="field__error">{{ $message }}</p>@enderror
+                    @error('phone', 'updateProfile')<p class="field__error">{{ $message }}</p>@enderror
                 </div>
 
                 <button type="submit" class="button button--primary">{{ __('user::messages.save_changes') }}</button>
@@ -55,14 +55,14 @@
                 <div class="field">
                     <label class="field__label" for="current_password">{{ __('user::messages.current_password') }}</label>
                     <input id="current_password" type="password" name="current_password" class="input" autocomplete="current-password">
-                    @error('current_password')<p class="field__error">{{ $message }}</p>@enderror
+                    @error('current_password', 'updatePassword')<p class="field__error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="field__row field__row--two">
                     <div class="field">
                         <label class="field__label" for="new_password">{{ __('user::messages.new_password') }}</label>
                         <input id="new_password" type="password" name="password" class="input" autocomplete="new-password">
-                        @error('password')<p class="field__error">{{ $message }}</p>@enderror
+                        @error('password', 'updatePassword')<p class="field__error">{{ $message }}</p>@enderror
                     </div>
                     <div class="field">
                         <label class="field__label" for="new_password_confirmation">{{ __('user::messages.confirm_password') }}</label>
@@ -84,6 +84,7 @@
                     <div class="field">
                         <label class="field__label" for="delete-password">{{ __('user::messages.password') }}</label>
                         <input id="delete-password" type="password" name="password" class="input" required>
+                        @error('password', 'userDeletion')<p class="field__error">{{ $message }}</p>@enderror
                     </div>
                     <button type="submit" class="button button--critical">{{ __('user::messages.delete_confirm') }}</button>
                 </form>

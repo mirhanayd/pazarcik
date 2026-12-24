@@ -36,4 +36,9 @@ return [
     'delete_account_lead' => 'Bu işlem hesabınızı ve ilanlarınızı kalıcı olarak siler.',
     'delete_confirm' => 'Hesabımı sil',
     'seller_since' => ':date tarihinden beri satıcı',
+    'accept_terms' => 'Kullanım koşullarını ve gizlilik politikasını kabul ediyorum',
+    'terms' => 'Kullanım koşulları',
+    'privacy' => 'Gizlilik politikası',
+    'profile_updated' => 'Profiliniz güncellendi.',
+    'password_updated' => 'Şifreniz güncellendi.',
 ];

@@ -6,7 +6,6 @@ import { favoriteToggle } from './modules/favorite-toggle';
 import { filterDrawer, listingFilters, viewModeToggle } from './modules/listing-filters';
 import { inboxBadge, inboxPane, inboxThread } from './modules/inbox';
 import { listingGallery } from './modules/gallery';
-import { locationPicker } from './modules/location-picker';
 import { contactReveal, shareAction } from './modules/reveal';
 import { disclosureGroup, navigationDrawer, searchSuggest, stickyHeader } from './modules/navigation';
 
@@ -15,7 +14,6 @@ const behaviors: readonly Behavior<never>[] = [
     disclosureGroup,
     stickyHeader,
     searchSuggest,
-    locationPicker,
     listingFilters,
     filterDrawer,
     viewModeToggle,

@@ -14,13 +14,19 @@ use function Laravel\Ai\agent;
 
 class QuickListingCategorySuggester
 {
+    public static function isAvailable(): bool
+    {
+        $provider = (string) config('quick-listing.ai_provider', 'openai');
+
+        return filled(config("ai.providers.{$provider}.key"));
+    }
+
     public function suggestFromImage(UploadedFile $image): array
     {
         $provider = (string) config('quick-listing.ai_provider', 'openai');
         $model = config('quick-listing.ai_model');
-        $providerKey = config("ai.providers.{$provider}.key");
 
-        if (blank($providerKey)) {
+        if (! self::isAvailable()) {
             return [
                 'detected' => false,
                 'category_id' => null,

@@ -7,12 +7,10 @@ namespace Modules\Kktc\Http\Controllers\Api\V1;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Modules\Kktc\Http\Resources\UserResource;
-use Modules\Kktc\Models\DeviceToken;
 use Modules\Listing\Models\Listing;
 use Modules\User\App\Models\User;
 use Modules\User\App\States\BannedUserStatus;
@@ -115,14 +113,7 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['password' => [__('kktc::api.invalid_credentials')]]);
         }
 
-        DB::transaction(function () use ($user): void {
-            Listing::query()->ownedByUser($user->getKey())->get()->each->delete();
-            DeviceToken::forgetUser((int) $user->getKey());
-            $user->tokens()->delete();
-
-            $user->forceFill(['email' => 'deleted+'.$user->getKey().'+'.now()->timestamp.'@deleted.invalid'])->save();
-            $user->delete();
-        });
+        $user->closeAccount();
 
         return response()->json(['ok' => true]);
     }

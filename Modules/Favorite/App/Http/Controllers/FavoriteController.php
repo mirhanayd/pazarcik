@@ -6,6 +6,7 @@ namespace Modules\Favorite\App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -79,22 +80,30 @@ class FavoriteController extends Controller
         ]);
     }
 
-    public function toggleListing(Request $request, Listing $listing): RedirectResponse
+    public function toggleListing(Request $request, Listing $listing): RedirectResponse|JsonResponse
     {
         $isNowFavorite = $request->user()->toggleFavoriteListing($listing);
+
+        if ($request->expectsJson()) {
+            return response()->json(['favorited' => $isNowFavorite]);
+        }
 
         return $this->redirectBack($request)->with('success', $isNowFavorite ? __('favorite::messages.listing_added') : __('favorite::messages.listing_removed'));
     }
 
-    public function toggleSeller(Request $request, User $seller): RedirectResponse
+    public function toggleSeller(Request $request, User $seller): RedirectResponse|JsonResponse
     {
         $user = $request->user();
 
-        if ((int) $user->getKey() === (int) $seller->getKey()) {
+        if (! $request->expectsJson() && (int) $user->getKey() === (int) $seller->getKey()) {
             return $this->redirectBack($request)->with('error', __('favorite::messages.own_account'));
         }
 
         $isNowFavorite = $user->toggleFavoriteSeller($seller);
+
+        if ($request->expectsJson()) {
+            return response()->json(['favorited' => $isNowFavorite]);
+        }
 
         return $this->redirectBack($request)->with('success', $isNowFavorite ? __('favorite::messages.seller_added') : __('favorite::messages.seller_removed'));
     }

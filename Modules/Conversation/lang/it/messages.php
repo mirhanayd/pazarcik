@@ -16,4 +16,10 @@ return [
     'own_listing' => 'Non puoi inviare messaggi per il tuo annuncio.',
     'empty_message' => 'Il messaggio non può essere vuoto.',
     'message_sent' => 'Messaggio inviato.',
+    'conversation_started' => 'Conversazione avviata.',
+    'send_failed' => 'Il messaggio non è stato inviato. Riprova.',
+    'quick_hello' => 'Ciao',
+    'quick_available' => 'È ancora disponibile?',
+    'quick_best_price' => 'Qual è il prezzo migliore?',
+    'quick_thanks' => 'Grazie',
 ];

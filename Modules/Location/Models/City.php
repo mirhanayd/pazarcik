@@ -76,6 +76,7 @@ class City extends Model
     public function districtPayloads(): array
     {
         return $this->districts()
+            ->where('is_active', true)
             ->orderBy('name')
             ->get()
             ->map(fn (District $district): array => [

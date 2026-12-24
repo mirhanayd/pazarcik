@@ -11,15 +11,15 @@
 </header>
 
 <section class="card">
-    <div class="card__head"><h2 class="card__title">{{ __('panel::messages.new_listing') }}</h2></div>
+    <div class="card__head"><h2 class="card__title">{{ __('panel::messages.new_video') }}</h2></div>
     <form method="POST" action="{{ route('panel.videos.store') }}" enctype="multipart/form-data" class="card__body">
         @csrf
         <div class="field__row field__row--two">
             <div class="field">
                 <label class="field__label" for="video-listing">{{ __('promotion::messages.select_listing') }}</label>
                 <select id="video-listing" name="listing_id" class="select" required>
-                    @foreach($listingOptions as $id => $title)
-                        <option value="{{ $id }}">{{ $title }}</option>
+                    @foreach($listingOptions as $listingOption)
+                        <option value="{{ $listingOption->getKey() }}" @selected((int) old('listing_id') === (int) $listingOption->getKey())>{{ $listingOption->getAttribute('title') }}</option>
                     @endforeach
                 </select>
                 @error('listing_id')<p class="field__error">{{ $message }}</p>@enderror
@@ -33,8 +33,8 @@
 
         <div class="field">
             <label class="field__label" for="video-file">{{ __('panel::messages.videos') }}</label>
-            <input id="video-file" type="file" name="video" class="input" accept="video/*" required>
-            @error('video')<p class="field__error">{{ $message }}</p>@enderror
+            <input id="video-file" type="file" name="video_file" class="input" accept="video/*" required>
+            @error('video_file')<p class="field__error">{{ $message }}</p>@enderror
         </div>
 
         <button type="submit" class="button button--primary">{{ __('panel::messages.save') }}</button>
@@ -69,6 +69,6 @@
 
     {{ $videos->links('components.pagination') }}
 @else
-    <x-ui.empty-state icon="video" :title="__('panel::messages.no_listings')" :text="__('panel::messages.no_listings_hint')"/>
+    <x-ui.empty-state icon="video" :title="__('panel::messages.no_videos')"/>
 @endif
 @endsection

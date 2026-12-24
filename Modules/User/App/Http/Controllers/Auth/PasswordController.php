@@ -20,6 +20,6 @@ class PasswordController extends Controller
 
         $request->user()->updatePassword($validated['password']);
 
-        return back()->with('status', 'password-updated');
+        return back()->with('success', __('user::messages.password_updated'));
     }
 }

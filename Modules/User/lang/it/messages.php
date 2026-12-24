@@ -36,4 +36,9 @@ return [
     'delete_account_lead' => 'Questo rimuoverà permanentemente il tuo account e i tuoi annunci.',
     'delete_confirm' => 'Elimina il mio account',
     'seller_since' => 'Venditore da :date',
+    'accept_terms' => "Accetto i termini di utilizzo e l'informativa sulla privacy",
+    'terms' => 'Termini di utilizzo',
+    'privacy' => 'Informativa sulla privacy',
+    'profile_updated' => 'Il tuo profilo è stato aggiornato.',
+    'password_updated' => 'La tua password è stata aggiornata.',
 ];

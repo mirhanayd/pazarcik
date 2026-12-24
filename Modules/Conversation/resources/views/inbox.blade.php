@@ -55,7 +55,7 @@
                     class="thread-layout__detail"
                     style="display:flex;flex:1 1 auto;min-height:0"
                     data-inbox-thread="{{ $selectedConversation->getKey() }}"
-                    data-thread-endpoint="{{ route('conversations.messages.send', $selectedConversation) }}"
+                    data-thread-read="{{ route('conversations.read', $selectedConversation) }}"
                 >
                     <div class="thread__head">
                         <button type="button" class="icon-button thread-back" data-thread-back aria-label="{{ __('conversation::messages.back') }}">
@@ -90,10 +90,12 @@
                         </div>
                     @endif
 
-                    <form class="thread__composer" data-thread-form>
+                    <p class="field__error thread__error" data-thread-error role="alert" hidden>{{ __('conversation::messages.send_failed') }}</p>
+
+                    <form method="POST" action="{{ route('conversations.messages.send', $selectedConversation) }}" class="thread__composer" data-thread-form>
                         @csrf
                         <label class="visually-hidden" for="thread-input">{{ __('conversation::messages.message_placeholder') }}</label>
-                        <textarea id="thread-input" class="textarea" rows="1" placeholder="{{ __('conversation::messages.message_placeholder') }}" data-thread-input maxlength="2000"></textarea>
+                        <textarea id="thread-input" name="message" class="textarea" rows="1" placeholder="{{ __('conversation::messages.message_placeholder') }}" data-thread-input maxlength="2000"></textarea>
                         <button type="submit" class="button button--primary button--icon" data-thread-submit aria-label="{{ __('conversation::messages.send') }}">
                             <x-ui.icon name="arrow-right"/>
                         </button>

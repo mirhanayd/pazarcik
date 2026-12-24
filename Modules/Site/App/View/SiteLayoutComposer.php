@@ -6,7 +6,7 @@ namespace Modules\Site\App\View;
 
 use Illuminate\View\View;
 use Modules\Category\Models\Category;
-use Modules\Location\Models\Country;
+use Modules\Kktc\Support\KktcLocations;
 use Modules\Page\Models\Page;
 use Modules\User\App\Models\User;
 use Throwable;
@@ -19,8 +19,9 @@ final class SiteLayoutComposer
 
         $view->with([
             'headerNavCategories' => $this->safely(static fn (): array => Category::headerNavigationItems(), []),
-            'headerLocationCountries' => $this->safely(static fn (): array => Country::headerLocationOptions(), []),
+            'headerCities' => $this->safely(static fn (): array => KktcLocations::cities(), []),
             'headerAccountMeta' => $this->accountMeta(),
+            'realtime' => $this->realtimeSettings(),
             'helpPages' => $pages[Page::PLACEMENT_HELP] ?? collect(),
             'footerPages' => $pages[Page::PLACEMENT_FOOTER] ?? collect(),
             'legalPages' => $pages[Page::PLACEMENT_LEGAL] ?? collect(),
@@ -36,6 +37,17 @@ final class SiteLayoutComposer
         }
 
         return ['name' => $user->getDisplayName(), ...$user->headerBadgeCounts()];
+    }
+
+    private function realtimeSettings(): ?array
+    {
+        $settings = (array) config('kktc.realtime');
+
+        if (! auth()->check() || config('broadcasting.default') !== 'reverb' || blank($settings['key'] ?? null)) {
+            return null;
+        }
+
+        return ['user' => (int) auth()->id(), ...$settings];
     }
 
     private function safely(callable $resolver, mixed $fallback): mixed

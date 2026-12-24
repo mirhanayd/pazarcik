@@ -50,6 +50,11 @@ class KktcLocations
         });
     }
 
+    public static function cities(): array
+    {
+        return array_map(static fn (array $city): array => ['id' => $city['id'], 'name' => $city['name']], self::tree());
+    }
+
     public static function districtsForCity(int $cityId): array
     {
         $city = collect(self::tree())->firstWhere('id', $cityId);

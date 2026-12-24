@@ -5,39 +5,58 @@ export interface LocationOption {
 
 export interface FavoriteToggleResponse {
     readonly favorited: boolean;
-    readonly count: number;
 }
 
-export interface InboxThreadState {
+export interface InboxMessage {
     readonly id: number;
-    readonly unread: number;
-    readonly preview: string;
-    readonly updatedAt: string;
-}
-
-export interface InboxState {
-    readonly total: number;
-    readonly threads: readonly InboxThreadState[];
-}
-
-export interface InboxMessagePayload {
-    readonly conversationId: number;
     readonly body: string;
-    readonly senderId: number;
-    readonly createdAt: string;
+    readonly time: string;
+    readonly is_mine: boolean;
+}
+
+export interface InboxMessageEvent {
+    readonly conversation: { readonly id: number };
+    readonly message: InboxMessage;
+}
+
+export interface InboxCountsEvent {
+    readonly counts: { readonly unread_messages_total: number };
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null;
 }
 
 export function isLocationOptionList(value: unknown): value is LocationOption[] {
     return (
         Array.isArray(value) &&
-        value.every((item: unknown) => {
-            if (typeof item !== 'object' || item === null) {
-                return false;
-            }
-
-            const candidate = item as Record<string, unknown>;
-
-            return typeof candidate['id'] === 'number' && typeof candidate['name'] === 'string';
-        })
+        value.every((item: unknown) => isRecord(item) && typeof item['id'] === 'number' && typeof item['name'] === 'string')
     );
+}
+
+export function isFavoriteToggleResponse(value: unknown): value is FavoriteToggleResponse {
+    return isRecord(value) && typeof value['favorited'] === 'boolean';
+}
+
+export function isInboxMessage(value: unknown): value is InboxMessage {
+    return (
+        isRecord(value) &&
+        typeof value['id'] === 'number' &&
+        typeof value['body'] === 'string' &&
+        typeof value['time'] === 'string' &&
+        typeof value['is_mine'] === 'boolean'
+    );
+}
+
+export function isInboxMessageEvent(value: unknown): value is InboxMessageEvent {
+    return (
+        isRecord(value) &&
+        isRecord(value['conversation']) &&
+        typeof value['conversation']['id'] === 'number' &&
+        isInboxMessage(value['message'])
+    );
+}
+
+export function isInboxCountsEvent(value: unknown): value is InboxCountsEvent {
+    return isRecord(value) && isRecord(value['counts']) && typeof value['counts']['unread_messages_total'] === 'number';
 }

@@ -98,7 +98,7 @@ class ConversationController extends Controller
 
         return redirect()
             ->route('panel.inbox.index', array_merge($this->inboxFilters($request), ['conversation' => $conversation->getKey()]))
-            ->with('success', $messageBody !== '' ? __('conversation::messages.message_sent') : 'Conversation started.');
+            ->with('success', $messageBody !== '' ? __('conversation::messages.message_sent') : __('conversation::messages.conversation_started'));
     }
 
     public function send(Request $request, Conversation $conversation): RedirectResponse|JsonResponse
