@@ -24,12 +24,14 @@ open_ports() {
     az vm open-port --resource-group "$1" --name "$NAME" --port 80,443 --priority 1010 --output none
 }
 
-[ -n "${GITHUB_TOKEN:-}" ] || die "GITHUB_TOKEN eksik"
-[ -n "${ADMIN_EMAIL:-}" ] || die "ADMIN_EMAIL eksik"
-[ -n "${ADMIN_PASSWORD:-}" ] || die "ADMIN_PASSWORD eksik"
-[ "${#ADMIN_PASSWORD}" -ge 8 ] || die "Şifre en az 8 karakter olmalı"
 command -v az > /dev/null || die "Bu komutu Azure Cloud Shell içinde çalıştır (Bash)"
 az account show --output none 2> /dev/null || die "Azure aboneliği bulunamadı. Önce Azure for Students kaydını bitir"
+[ -n "${ADMIN_EMAIL:-}" ] || read -rp "Yönetici e-postası: " ADMIN_EMAIL
+[ -n "${ADMIN_PASSWORD:-}" ] || { read -rsp "Yönetici şifresi (en az 8 karakter): " ADMIN_PASSWORD; echo; }
+[ -n "$ADMIN_EMAIL" ] || die "E-posta boş olamaz"
+[ "${#ADMIN_PASSWORD}" -ge 8 ] || die "Şifre en az 8 karakter olmalı"
+GIT_TERMINAL_PROMPT=0 git ls-remote "https://${GITHUB_TOKEN:+mirhanayd:$GITHUB_TOKEN@}github.com/$REPO.git" HEAD > /dev/null 2>&1 \
+    || die "Depoya erişilemedi. Depo gizliyse komutun başına GITHUB_TOKEN=... ekle"
 
 mkdir -p "$WORK"
 chmod 700 "$WORK"
@@ -60,7 +62,7 @@ echo "Denenecek bölgeler: $REGIONS"
     umask 077
     {
         echo '#!/bin/bash'
-        printf 'export GITHUB_TOKEN=%q\n' "$GITHUB_TOKEN"
+        printf 'export GITHUB_TOKEN=%q\n' "${GITHUB_TOKEN:-}"
         printf 'export ADMIN_EMAIL=%q\n' "$ADMIN_EMAIL"
         printf 'export ADMIN_PASSWORD=%q\n' "$ADMIN_PASSWORD"
         printf 'export DOMAIN=%q\n' "${DOMAIN:-}"
@@ -68,7 +70,7 @@ echo "Denenecek bölgeler: $REGIONS"
 command -v git > /dev/null || { apt-get update -y && apt-get install -y git; }
 for _ in \$(seq 1 20); do
     [ -d /opt/pazarcik/.git ] && break
-    git clone "https://mirhanayd:\${GITHUB_TOKEN}@github.com/$REPO.git" /opt/pazarcik && break
+    git clone "https://\${GITHUB_TOKEN:+mirhanayd:\$GITHUB_TOKEN@}github.com/$REPO.git" /opt/pazarcik && break
     sleep 15
 done
 for _ in 1 2 3; do

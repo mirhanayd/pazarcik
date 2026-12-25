@@ -306,49 +306,57 @@ run_once_task() {
     echo "$hash" > "$STATE_DIR/run-once.sha"
 }
 
-write_report() {
-    local out="$STATE_DIR/STATUS.md" service
-    {
-        echo "# Pazarcık server"
-        echo
-        echo "- time: $(date -Is)"
-        echo "- commit: $(git -C "$ROOT_DIR" log -1 --format='%h %s')"
-        echo "- url: $(env_get APP_URL)"
-        echo "- health: $(health)"
-        echo "- uptime: $(uptime -p)"
-        echo
-        echo '## Containers'
+report_summary() {
+    echo "# Pazarcık server"
+    echo
+    echo "- time: $(date -Is)"
+    echo "- commit: $(git -C "$ROOT_DIR" log -1 --format='%h %s')"
+    echo "- url: $(env_get APP_URL)"
+    echo "- health: $(health)"
+    echo "- uptime: $(uptime -p)"
+    echo
+    echo '## Containers'
+    echo '```'
+    compose ps --all --format 'table {{.Service}}\t{{.State}}\t{{.Status}}' 2>&1 || true
+    echo '```'
+    echo '## Resources'
+    echo '```'
+    free -m
+    df -h / | tail -n 1
+    find /var/backups/pazarcik -name '*.sql.gz' -printf '%TY-%Tm-%Td %s %f\n' 2> /dev/null | sort | tail -n 3 || true
+    echo '```'
+}
+
+report_logs() {
+    local service
+    if [ -f "$STATE_DIR/run-once.log" ]; then
+        echo '## run-once'
         echo '```'
-        compose ps --all --format 'table {{.Service}}\t{{.State}}\t{{.Status}}' 2>&1 || true
+        tail -n 150 "$STATE_DIR/run-once.log"
         echo '```'
-        echo '## Resources'
+    fi
+    for service in migrate web queue scheduler reverb backup db; do
+        echo "## $service"
         echo '```'
-        free -m
-        df -h / | tail -n 1
-        find /var/backups/pazarcik -name '*.sql.gz' -printf '%TY-%Tm-%Td %s %f\n' 2> /dev/null | sort | tail -n 3 || true
+        compose logs --no-color --tail 40 "$service" 2>&1 | cut -c1-400 || true
         echo '```'
-        if [ -f "$STATE_DIR/run-once.log" ]; then
-            echo '## run-once'
-            echo '```'
-            tail -n 150 "$STATE_DIR/run-once.log"
-            echo '```'
-        fi
-        for service in migrate web queue scheduler reverb backup db; do
-            echo "## $service"
-            echo '```'
-            compose logs --no-color --tail 40 "$service" 2>&1 | cut -c1-400 || true
-            echo '```'
-        done
-        echo '## laravel.log'
-        echo '```'
-        compose exec -T web sh -c 'f=$(ls -t storage/logs/*.log 2>/dev/null | head -n 1); [ -n "$f" ] && tail -n 80 "$f"' 2>&1 | cut -c1-600 || true
-        echo '```'
-        echo '## pazarcik.log'
-        echo '```'
-        tail -n 60 "$LOG_FILE" 2> /dev/null || true
-        echo '```'
-    } > "$out" 2>&1
-    echo "$out"
+    done
+    echo '## laravel.log'
+    echo '```'
+    compose exec -T web sh -c 'f=$(ls -t storage/logs/*.log 2>/dev/null | head -n 1); [ -n "$f" ] && tail -n 80 "$f"' 2>&1 | cut -c1-600 || true
+    echo '```'
+    echo '## pazarcik.log'
+    echo '```'
+    tail -n 60 "$LOG_FILE" 2> /dev/null || true
+    echo '```'
+}
+
+repository_is_private() {
+    local slug
+    slug="$(git -C "$ROOT_DIR" remote get-url origin 2> /dev/null | sed -nE 's#^.*github\.com[:/]([^/]+/[^/]+)$#\1#p' || true)"
+    slug="${slug%.git}"
+    [ -n "$slug" ] || return 1
+    [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "https://api.github.com/repos/$slug" || true)" = "404" ]
 }
 
 push_report() {
@@ -368,10 +376,24 @@ push_report() {
 }
 
 cmd_report() {
-    local file
+    local summary="$STATE_DIR/SUMMARY.md" full="$STATE_DIR/STATUS.md"
     mkdir -p "$STATE_DIR"
-    file="$(write_report)"
-    [ "$(env_get CI_MODE)" = "1" ] || push_report "$file"
+    (
+        umask 077
+        report_summary > "$summary" 2>&1
+        rm -f "$full"
+        {
+            cat "$summary"
+            report_logs
+        } > "$full" 2>&1
+    )
+    if [ "$(env_get CI_MODE)" != "1" ]; then
+        if repository_is_private; then
+            push_report "$full"
+        else
+            push_report "$summary"
+        fi
+    fi
     touch "$STATE_DIR/reported"
 }
 
@@ -493,7 +515,7 @@ usage() {
     cat << 'EOF'
 pazarcik install          set up the server (Docker, firewall, app, admin, auto update)
 pazarcik update           pull the latest code and redeploy
-pazarcik report           write and push the status report
+pazarcik report           write the status report and push it (logs only to a private repository)
 pazarcik admin EMAIL [PASSWORD]
 pazarcik artisan ...      run an artisan command
 pazarcik logs [service]   follow logs

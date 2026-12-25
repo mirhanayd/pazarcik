@@ -12,12 +12,14 @@ WORK="$HOME/pazarcik-oracle"
 say() { printf '\n\033[1;33m>> %s\033[0m\n' "$*"; }
 die() { printf '\n\033[1;31mHATA: %s\033[0m\n' "$*" >&2; exit 1; }
 
-[ -n "${GITHUB_TOKEN:-}" ] || die "GITHUB_TOKEN eksik"
-[ -n "${ADMIN_EMAIL:-}" ] || die "ADMIN_EMAIL eksik"
-[ -n "${ADMIN_PASSWORD:-}" ] || die "ADMIN_PASSWORD eksik"
-[ "${#ADMIN_PASSWORD}" -ge 8 ] || die "Şifre en az 8 karakter olmalı"
 command -v oci > /dev/null || die "Bu komutu Oracle Cloud Shell içinde çalıştır"
 command -v jq > /dev/null || die "jq bulunamadı"
+[ -n "${ADMIN_EMAIL:-}" ] || read -rp "Yönetici e-postası: " ADMIN_EMAIL
+[ -n "${ADMIN_PASSWORD:-}" ] || { read -rsp "Yönetici şifresi (en az 8 karakter): " ADMIN_PASSWORD; echo; }
+[ -n "$ADMIN_EMAIL" ] || die "E-posta boş olamaz"
+[ "${#ADMIN_PASSWORD}" -ge 8 ] || die "Şifre en az 8 karakter olmalı"
+GIT_TERMINAL_PROMPT=0 git ls-remote "https://${GITHUB_TOKEN:+mirhanayd:$GITHUB_TOKEN@}github.com/$REPO.git" HEAD > /dev/null 2>&1 \
+    || die "Depoya erişilemedi. Depo gizliyse komutun başına GITHUB_TOKEN=... ekle"
 
 mkdir -p "$WORK"
 cd "$WORK"
@@ -89,7 +91,7 @@ IMAGE="$(oci compute image list --compartment-id "$COMPARTMENT" \
 
 {
     echo '#!/bin/bash'
-    printf 'export GITHUB_TOKEN=%q\n' "$GITHUB_TOKEN"
+    printf 'export GITHUB_TOKEN=%q\n' "${GITHUB_TOKEN:-}"
     printf 'export ADMIN_EMAIL=%q\n' "$ADMIN_EMAIL"
     printf 'export ADMIN_PASSWORD=%q\n' "$ADMIN_PASSWORD"
     printf 'export DOMAIN=%q\n' "${DOMAIN:-}"
@@ -97,7 +99,7 @@ IMAGE="$(oci compute image list --compartment-id "$COMPARTMENT" \
 command -v git > /dev/null || { apt-get update -y && apt-get install -y git; }
 for _ in \$(seq 1 20); do
     [ -d /opt/pazarcik/.git ] && break
-    git clone "https://mirhanayd:\${GITHUB_TOKEN}@github.com/$REPO.git" /opt/pazarcik && break
+    git clone "https://\${GITHUB_TOKEN:+mirhanayd:\$GITHUB_TOKEN@}github.com/$REPO.git" /opt/pazarcik && break
     sleep 15
 done
 for _ in 1 2 3; do
@@ -135,6 +137,7 @@ for round in $(seq 1 30); do
     sleep 60
 done
 [ -n "$INSTANCE" ] && [ "$INSTANCE" != "null" ] || die "Kapasite bulunamadı, daha sonra aynı komutu tekrar çalıştır"
+rm -f "$WORK/cloud-init.sh"
 
 IP="$(oci compute instance list-vnics --instance-id "$INSTANCE" --query 'data[0]."public-ip"' --raw-output)"
 say "Tamam! Sunucu çalışıyor: $IP"
