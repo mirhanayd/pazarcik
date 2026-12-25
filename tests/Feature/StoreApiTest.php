@@ -79,6 +79,14 @@ class StoreApiTest extends TestCase
             ->assertJsonPath('is_ready', false)
             ->assertJsonPath('lines.0.problem', 'Bu kadar stok yok.');
 
+        $removed = $this->product($store, ['name' => 'Fırın Makarna']);
+        $removed->delete();
+        $this->postJson($base.'/quote', ['lines' => [...$lines, $this->line($removed, 1)]])->assertOk()
+            ->assertJsonPath('subtotal', 499.8)
+            ->assertJsonPath('is_ready', false)
+            ->assertJsonPath('lines.1.name', 'Fırın Makarna')
+            ->assertJsonPath('lines.1.problem', 'Bu ürün şu an satışta değil.');
+
         $payload = [...$this->delivery($store, $lines, ['total' => $quote]), 'lines' => $lines];
         $this->postJson($base.'/orders', $payload)->assertUnauthorized();
 

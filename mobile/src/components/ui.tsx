@@ -1,7 +1,12 @@
-import type { ReactNode } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
+import { useRef, useState, type ComponentProps, type ComponentRef, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Pressable,
+  RefreshControl,
+  Switch,
   Text as RNText,
   TextInput,
   View,
@@ -10,7 +15,10 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { t } from '@/lib/i18n';
 import { radius, spacing, type, usePalette } from '@/lib/theme';
+
+export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 type TextVariant = keyof typeof type;
 
@@ -93,6 +101,7 @@ export function Field({ label, hint, error, ...props }: TextInputProps & { label
       </Text>
       <TextInput
         placeholderTextColor={palette.textSecondary}
+        accessibilityLabel={label}
         {...props}
         style={[
           {
@@ -164,8 +173,215 @@ export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?
   );
 }
 
+export function KeyboardSpace({ children }: { children: ReactNode }) {
+  const frame = useRef<ComponentRef<typeof View>>(null);
+  const [top, setTop] = useState(0);
+
+  return (
+    <View ref={frame} onLayout={() => frame.current?.measureInWindow((_x, y) => setTop(y))} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={top} style={{ flex: 1 }}>
+        {children}
+      </KeyboardAvoidingView>
+    </View>
+  );
+}
+
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const palette = usePalette();
+
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', padding: 3, borderRadius: radius.md, backgroundColor: palette.surface }}>
+      {options.map((option) => {
+        const active = option.value === value;
+
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            onPress={() => onChange(option.value)}
+            style={{
+              flex: 1,
+              minHeight: 40,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 10,
+              backgroundColor: active ? palette.raised : 'transparent',
+            }}
+          >
+            <RNText style={{ fontSize: 15, fontWeight: active ? '600' : '400', color: active ? palette.text : palette.textSecondary }}>
+              {option.label}
+            </RNText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function RoundButton({
+  icon,
+  label,
+  onPress,
+  disabled = false,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  const palette = usePalette();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={6}
+      style={{
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        borderWidth: 1,
+        borderColor: palette.border,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: disabled ? 0.4 : 1,
+      }}
+    >
+      <Ionicons name={icon} size={20} color={palette.text} />
+    </Pressable>
+  );
+}
+
+export function Stepper({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (value: number) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+      <RoundButton icon="remove" label={t('basket.less')} onPress={() => onChange(value - 1)} disabled={value <= min} />
+      <Text style={{ minWidth: 26, textAlign: 'center', fontWeight: '600' }}>{value}</Text>
+      <RoundButton icon="add" label={t('basket.more')} onPress={() => onChange(value + 1)} disabled={value >= max} />
+    </View>
+  );
+}
+
+export function Picture({ url, icon, size }: { url: string | null; icon: IconName; size: number }) {
+  const palette = usePalette();
+
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: radius.md,
+        overflow: 'hidden',
+        backgroundColor: palette.surface,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {url ? (
+        <Image source={{ uri: url }} style={{ width: size, height: size }} contentFit="cover" transition={0} />
+      ) : (
+        <Ionicons name={icon} size={size * 0.4} color={palette.textSecondary} />
+      )}
+    </View>
+  );
+}
+
+export function Amount({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+  const weight = strong ? ({ fontWeight: '600' } as const) : undefined;
+
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md }}>
+      <Text muted={!strong} style={weight}>
+        {label}
+      </Text>
+      <Text style={weight}>{value}</Text>
+    </View>
+  );
+}
+
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const palette = usePalette();
+
+  return (
+    <View style={[{ borderWidth: 1, borderColor: palette.border, borderRadius: radius.lg, padding: spacing.md, gap: spacing.md }, style]}>
+      {children}
+    </View>
+  );
+}
+
+export function SearchInput(props: TextInputProps) {
+  const palette = usePalette();
+
+  return (
+    <TextInput
+      placeholderTextColor={palette.textSecondary}
+      returnKeyType="search"
+      autoCorrect={false}
+      accessibilityLabel={props.placeholder}
+      {...props}
+      style={[
+        {
+          backgroundColor: palette.surface,
+          borderRadius: radius.md,
+          paddingHorizontal: spacing.md,
+          paddingVertical: 12,
+          fontSize: 16,
+          color: palette.text,
+        },
+        props.style,
+      ]}
+    />
+  );
+}
+
 export function Centered({ children }: { children: ReactNode }) {
   return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg, gap: spacing.md }}>{children}</View>;
+}
+
+export function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (value: boolean) => void }) {
+  const palette = usePalette();
+
+  return (
+    <Switch
+      accessibilityLabel={label}
+      value={value}
+      onValueChange={onChange}
+      trackColor={{ true: palette.accent, false: palette.border }}
+      thumbColor="#FFFFFF"
+    />
+  );
+}
+
+export function Refresh({ refreshing, onRefresh, ...props }: { refreshing: boolean; onRefresh: () => unknown }) {
+  return (
+    <RefreshControl
+      {...props}
+      refreshing={refreshing}
+      onRefresh={() => {
+        onRefresh();
+      }}
+    />
+  );
+}
+
+export function Failed({ onRetry }: { onRetry: () => void }) {
+  return (
+    <Centered>
+      <Text muted>{t('common.offline')}</Text>
+      <Button title={t('common.retry')} kind="secondary" onPress={onRetry} style={{ alignSelf: 'stretch' }} />
+    </Centered>
+  );
 }
 
 export function Loading() {
@@ -207,7 +423,9 @@ export function Chip({ label, active, onPress }: { label: string; active: boolea
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ selected: active }}
       onPress={onPress}
+      hitSlop={{ top: 5, bottom: 5 }}
       style={{
         paddingHorizontal: 14,
         paddingVertical: 8,

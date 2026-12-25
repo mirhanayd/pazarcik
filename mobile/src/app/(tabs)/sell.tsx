@@ -2,14 +2,14 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 import { AuthGate } from '@/components/AuthGate';
 import { CategoryPicker } from '@/components/CategoryPicker';
 import { LocationPicker, type LocationValue } from '@/components/LocationPicker';
 import { OptionSheet } from '@/components/OptionSheet';
-import { Button, Chip, Field, Loading, Notice, Row, Text } from '@/components/ui';
+import { Button, Chip, Field, KeyboardSpace, Loading, Notice, Row, Text } from '@/components/ui';
 import { api, ApiError, appendImage, type UploadImage } from '@/lib/api';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, parseAmount } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { pickPhotos } from '@/lib/photos';
 import { useMeta } from '@/lib/queries';
@@ -126,7 +126,7 @@ function SellForm() {
     form.append('category_id', String(categoryId));
     form.append('district_id', String(location.districtId));
 
-    if (price.trim()) form.append('price', price.replace(',', '.').trim());
+    if (price.trim()) form.append('price', parseAmount(price));
     if (condition) form.append('condition', condition);
     if (location.neighborhoodId) form.append('neighborhood_id', String(location.neighborhoodId));
     if (phone.trim()) form.append('contact_phone', phone.trim());
@@ -155,7 +155,7 @@ function SellForm() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <KeyboardSpace>
       <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
         <View style={{ gap: spacing.sm }}>
           <Text variant="heading">{t('sell.photos')}</Text>
@@ -252,6 +252,6 @@ function SellForm() {
         <Button title={submitting ? t('sell.submitting') : t('sell.submit')} onPress={submit} loading={submitting} />
         <Row label={t('search.clear')} value="" onPress={reset} />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardSpace>
   );
 }

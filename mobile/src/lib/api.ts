@@ -1,7 +1,6 @@
-import * as SecureStore from 'expo-secure-store';
-import { Platform } from 'react-native';
 import { API_BASE } from './config';
 import { locale, t } from './i18n';
+import { storage } from './storage';
 
 const TOKEN_KEY = 'pazarcik.token';
 
@@ -23,27 +22,8 @@ export class ApiError extends Error {
   }
 }
 
-const storage = {
-  get: (): Promise<string | null> =>
-    Platform.OS === 'web' ? Promise.resolve(globalThis.localStorage?.getItem(TOKEN_KEY) ?? null) : SecureStore.getItemAsync(TOKEN_KEY),
-  set: async (value: string): Promise<void> => {
-    if (Platform.OS === 'web') {
-      globalThis.localStorage?.setItem(TOKEN_KEY, value);
-    } else {
-      await SecureStore.setItemAsync(TOKEN_KEY, value);
-    }
-  },
-  remove: async (): Promise<void> => {
-    if (Platform.OS === 'web') {
-      globalThis.localStorage?.removeItem(TOKEN_KEY);
-    } else {
-      await SecureStore.deleteItemAsync(TOKEN_KEY);
-    }
-  },
-};
-
 export async function loadToken(): Promise<string | null> {
-  token = await storage.get();
+  token = await storage.get(TOKEN_KEY);
 
   return token;
 }
@@ -52,9 +32,9 @@ export async function saveToken(value: string | null): Promise<void> {
   token = value;
 
   if (value) {
-    await storage.set(value);
+    await storage.set(TOKEN_KEY, value);
   } else {
-    await storage.remove();
+    await storage.remove(TOKEN_KEY);
   }
 }
 
@@ -121,6 +101,16 @@ export async function api<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: 
   }
 
   return payload as T;
+}
+
+export function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? error.firstError() : t('common.error');
+}
+
+export function fieldErrors(error: unknown): Record<string, string> {
+  return error instanceof ApiError
+    ? Object.fromEntries(Object.entries(error.errors).map(([key, value]) => [key.split('.')[0], value[0]]))
+    : {};
 }
 
 export type UploadImage = { uri: string; name: string; type: string };

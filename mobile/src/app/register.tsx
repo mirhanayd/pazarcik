@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
-import { Button, Field, Text } from '@/components/ui';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Button, Field, KeyboardSpace, Text, Toggle } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { t } from '@/lib/i18n';
@@ -39,7 +39,7 @@ export default function RegisterScreen() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <KeyboardSpace>
       <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
         <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" error={errors.name} />
         <Field
@@ -60,7 +60,7 @@ export default function RegisterScreen() {
           error={errors.password}
         />
         <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
-          <Switch value={accepted} onValueChange={setAccepted} />
+          <Toggle label={t('auth.terms')} value={accepted} onChange={setAccepted} />
           <Text variant="caption" style={{ flex: 1 }}>
             {t('auth.terms')}
           </Text>
@@ -71,6 +71,6 @@ export default function RegisterScreen() {
           <Text style={{ color: palette.accent, textAlign: 'center' }}>{t('auth.haveAccount')}</Text>
         </Pressable>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardSpace>
   );
 }

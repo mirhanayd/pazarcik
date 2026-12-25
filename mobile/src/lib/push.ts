@@ -4,6 +4,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { api } from './api';
+import { t } from './i18n';
 
 let currentToken: string | null = null;
 
@@ -22,8 +23,14 @@ export async function registerForPush(): Promise<void> {
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
-      name: 'default',
+      name: t('push.general'),
       importance: AndroidImportance.DEFAULT,
+    });
+    await Notifications.setNotificationChannelAsync('orders', {
+      name: t('push.orders'),
+      importance: AndroidImportance.HIGH,
+      sound: 'default',
+      vibrationPattern: [0, 400, 200, 400],
     });
   }
 

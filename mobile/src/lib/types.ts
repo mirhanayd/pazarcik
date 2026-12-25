@@ -114,3 +114,116 @@ export type ListingDraft = {
   price_range?: { min: number; max: number; currency: string } | null;
   flags?: string[];
 };
+
+export type StoreType = 'restaurant' | 'market';
+
+export type PaymentMethod = 'cash' | 'card';
+
+export type Store = {
+  id: number;
+  type: StoreType;
+  name: string;
+  description: string | null;
+  phone: string;
+  categories: string[];
+  city: string;
+  district: string;
+  address: string;
+  cover_url: string | null;
+  currency: string;
+  minimum_order: number;
+  delivery_fee: number;
+  free_delivery_over: number | null;
+  delivery_minutes: number;
+  delivery_district_ids: number[];
+  payment_methods: PaymentMethod[];
+  is_open: boolean;
+  availability: string;
+  rating: number;
+  rating_count: number;
+  web_url: string;
+};
+
+export type StoreCategory = { key: string; name: string };
+
+export type StorePage = Page<Store> & { categories: StoreCategory[] };
+
+export type Choice = { key: string; name: string; price: number };
+
+export type OptionGroup = { key: string; name: string; min: number; max: number; choices: Choice[] };
+
+export type Product = {
+  id: number;
+  name: string;
+  description: string | null;
+  price: number;
+  unit: string | null;
+  photo_url: string | null;
+  is_available: boolean;
+  is_orderable: boolean;
+  stock: number | null;
+  options: OptionGroup[];
+};
+
+export type MenuSection = { id: number; name: string; products: Product[] };
+
+export type StoreMenu = { data: Store; sections: MenuSection[] };
+
+export type BasketLine = { product_id: number; quantity: number; choices: string[]; note: string | null };
+
+export type Quote = {
+  lines: {
+    product_id: number;
+    name: string;
+    choices_label: string;
+    quantity: number;
+    note: string | null;
+    total: number;
+    problem: string | null;
+  }[];
+  subtotal: number;
+  delivery_fee: number;
+  total: number;
+  total_minor: number;
+  missing_for_minimum: number;
+  is_open: boolean;
+  is_ready: boolean;
+};
+
+export type OrderStatus = 'pending' | 'preparing' | 'on_the_way' | 'delivered' | 'cancelled';
+
+export type Order = {
+  code: string;
+  status: OrderStatus;
+  status_label: string;
+  store: { id: number; type: StoreType; name: string; phone: string; cover_url: string | null; is_available: boolean };
+  customer: { name: string; phone: string; place: string; address: string };
+  items: (BasketLine & { name: string; unit: string | null; choices_label: string; total: number })[];
+  note: string | null;
+  payment_method: PaymentMethod;
+  currency: string;
+  subtotal: number;
+  delivery_fee: number;
+  total: number;
+  timeline: { status: OrderStatus; label: string; at: string | null }[];
+  expected_at: string | null;
+  answer_due_at: string | null;
+  cancellation: string | null;
+  is_open: boolean;
+  can_cancel: boolean;
+  can_review: boolean;
+  rating: number | null;
+  review: string | null;
+  created_at: string;
+};
+
+export type OrderDefaults = { name: string | null; phone: string | null; district_id: number | null; address: string | null };
+
+export type OwnedStore = Store & {
+  status: 'pending' | 'approved' | 'suspended';
+  status_label: string;
+  is_accepting_orders: boolean;
+  waiting_orders: number;
+};
+
+export type StoreOrders = { data: Order[]; minutes: number[]; reasons: { key: string; name: string }[] };

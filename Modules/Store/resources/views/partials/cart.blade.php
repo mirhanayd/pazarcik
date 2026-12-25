@@ -26,7 +26,7 @@
             @foreach($basket->lines as $line)
                 <div class="cart-line">
                     <div class="cart-line__main">
-                        <p class="cart-line__name">{{ $line['name'] !== '' ? $line['name'] : __('store::messages.removed_product') }}</p>
+                        <p class="cart-line__name">{{ $line['name'] }}</p>
                         @if($line['choices'] !== [])
                             <p class="text-meta">{{ implode(', ', array_column($line['choices'], 'name')) }}</p>
                         @endif

@@ -102,6 +102,8 @@ function Profile() {
 
       <View>
         <Row label={t('profile.offers')} onPress={() => router.push('/offers')} />
+        <Row label={t('orders.mine')} onPress={() => router.push('/orders')} />
+        <Row label={t('merchant.mine')} onPress={() => router.push('/merchant')} />
         <Row label={t('profile.logout')} value="" onPress={() => logout()} />
         <Row label={t('profile.deleteAccount')} value="" danger onPress={() => setDeleting(true)} />
       </View>

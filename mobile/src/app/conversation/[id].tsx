@@ -2,9 +2,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { FlatList, Pressable, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Loading, Notice, Text } from '@/components/ui';
+import { KeyboardSpace, Loading, Notice, Text } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { useThread } from '@/lib/queries';
@@ -57,7 +57,7 @@ export default function ConversationScreen() {
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <Stack.Screen options={{ title: conversation.partner.name }} />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90} style={{ flex: 1 }}>
+      <KeyboardSpace>
         <Link href={{ pathname: '/listing/[id]', params: { id: String(conversation.listing.id) } }} asChild>
           <Pressable
             accessibilityRole="link"
@@ -142,7 +142,7 @@ export default function ConversationScreen() {
             <Text style={{ color: palette.accent, fontWeight: '600', opacity: sending || !text.trim() ? 0.4 : 1 }}>{t('chat.send')}</Text>
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardSpace>
     </SafeAreaView>
   );
 }

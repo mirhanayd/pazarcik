@@ -87,7 +87,7 @@ class StoreProduct extends Model implements HasMedia
 
     public function isOrderable(): bool
     {
-        return (bool) $this->getAttribute('is_available') && $this->hasStockFor(1);
+        return ! $this->trashed() && (bool) $this->getAttribute('is_available') && $this->hasStockFor(1);
     }
 
     public function hasStockFor(int $quantity): bool

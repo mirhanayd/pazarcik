@@ -249,7 +249,7 @@ class Store extends Model implements HasMedia
 
     public function productsByIds(array $ids): Collection
     {
-        return $this->products()->whereIn('id', array_unique($ids))->get()->keyBy('id');
+        return $this->products()->withTrashed()->whereIn('id', array_unique($ids))->get()->keyBy('id');
     }
 
     public function menu(): Collection

@@ -10,7 +10,7 @@ import { OptionSheet } from '@/components/OptionSheet';
 import { Avatar, Button, Centered, Field, Loading, Notice, Row, Text } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { formatDate, formatPlace, formatPrice } from '@/lib/format';
+import { formatDate, formatPlace, formatPrice, parseAmount } from '@/lib/format';
 import { reportReason, t } from '@/lib/i18n';
 import { useListing, useMeta } from '@/lib/queries';
 import { spacing, usePalette } from '@/lib/theme';
@@ -102,7 +102,7 @@ export default function ListingScreen() {
 
   const sendOffer = () =>
     run(async () => {
-      await api('POST', `/listings/${listing.id}/offers`, { json: { amount: Number(amount.replace(',', '.')) } });
+      await api('POST', `/listings/${listing.id}/offers`, { json: { amount: Number(parseAmount(amount)) } });
       setOfferOpen(false);
       setAmount('');
     }, t('listing.offerSent'));

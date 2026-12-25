@@ -2,6 +2,8 @@
 
 Expo SDK 58, Expo Router ve TypeScript ile yazıldı. Android ve iOS aynı koddan derlenir.
 
+Ana sayfada üç bölüm var: Al-Sat, Yemek ve Market. Müşteri siparişlerini **Profil > Siparişlerim**, işletme sahibi gelen siparişleri **Profil > İşletmelerim** altında görür. İşletme sahibi uygulamadan siparişi onaylar, yola çıkarır, ürünü tükendi olarak işaretler ve sipariş alımını durdurur. İşletme başvurusu, menü, fiyat ve çalışma saatleri web panelinde düzenlenir; uygulama oraya bağlantı verir.
+
 ## Geliştirme
 
 ```bash
@@ -23,6 +25,17 @@ Kontroller: `npm run typecheck` ve `npm run lint`.
 4. `npm run build:apk`: derleme Expo'nun bulut sunucularında yapılır, bitince APK'nın indirme linki verilir.
 
 Play Store için `npm run build:aab` komutuyla AAB alınır.
+
+## Bildirimler
+
+Sunucu bildirimleri Expo üzerinden gönderir. Yeni siparişler Android'de sesli ve titreşimli `orders` ("Siparişler") kanalından, geri kalanlar `default` kanalından gelir. Çalışması için:
+
+1. `app.json` içindeki `extra.eas.projectId` dolu olmalı (yukarıdaki 2. adım).
+2. Android için [Firebase](https://console.firebase.google.com) projesi açın, `com.pazarcik.app` paket adıyla bir Android uygulaması ekleyin. İndirdiğiniz `google-services.json` dosyasını `mobile/` klasörüne koyup `app.json` içinde `android.googleServicesFile` alanına yolunu yazın.
+3. Firebase'de bir hizmet hesabı anahtarı oluşturup `npx eas-cli@latest credentials` ile Expo'ya yükleyin. Ayrıntılar: [FCM kimlik bilgileri](https://docs.expo.dev/push-notifications/fcm-credentials/). Bu anahtarı depoya eklemeyin.
+4. Yeni bir APK alın ve gerçek bir telefonda deneyin.
+
+Bildirim kurulmadan da yeni siparişler uygulama ya da web paneli açıkken anında görünür. Yanıtlanmayan sipariş süresi dolunca iptal olduğu için işletmelere açılmadan önce bildirimleri kurun.
 
 ## Yayından önce karar verilmesi gerekenler
 

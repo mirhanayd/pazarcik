@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { api, loadToken, saveToken } from './api';
+import { AppState } from 'react-native';
+import { api, hasToken, loadToken, saveToken } from './api';
 import { registerForPush, unregisterPush } from './push';
 import type { User } from './types';
 
@@ -24,11 +25,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
   const refresh = useCallback(async () => {
+    if (!hasToken()) {
+      setUser(null);
+
+      return;
+    }
+
     try {
       const me = await api<{ user: User }>('GET', '/me');
       setUser(me.user);
     } catch {
-      setUser(null);
+      setUser((current) => (hasToken() ? current : null));
     }
   }, []);
 
@@ -41,6 +48,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       })
       .finally(() => setReady(true));
+  }, [refresh]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        refresh();
+      }
+    });
+
+    return () => subscription.remove();
   }, [refresh]);
 
   const start = useCallback(

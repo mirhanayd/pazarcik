@@ -85,7 +85,7 @@ final class Basket
             'key' => $key,
             'product_id' => $line['product_id'],
             'product' => $product,
-            'name' => $product instanceof StoreProduct ? (string) $product->getAttribute('name') : '',
+            'name' => $product instanceof StoreProduct ? (string) $product->getAttribute('name') : __('store::messages.removed_product'),
             'unit' => $product?->getAttribute('unit'),
             'choices' => $choices ?? [],
             'quantity' => $line['quantity'],

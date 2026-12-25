@@ -4,8 +4,7 @@ import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 import { useAuth } from '@/lib/auth';
 import { t } from '@/lib/i18n';
-import { useInbox } from '@/lib/queries';
-import { useInboxRealtime } from '@/lib/realtime';
+import { useInbox, useMyStores } from '@/lib/queries';
 import { usePalette } from '@/lib/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -22,8 +21,9 @@ export default function TabsLayout() {
   const palette = usePalette();
   const { user } = useAuth();
   const inbox = useInbox(Boolean(user));
-  useInboxRealtime(user?.id ?? null);
+  const stores = useMyStores(Boolean(user));
   const unread = inbox.data?.unread_total ?? 0;
+  const waiting = stores.data?.data.reduce((sum, store) => sum + store.waiting_orders, 0) ?? 0;
 
   return (
     <Tabs
@@ -49,7 +49,14 @@ export default function TabsLayout() {
           tabBarBadge: unread > 0 ? unread : undefined,
         }}
       />
-      <Tabs.Screen name="profile" options={{ title: t('tabs.profile'), tabBarIcon: icon('person-outline') }} />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: t('tabs.profile'),
+          tabBarIcon: icon('person-outline'),
+          tabBarBadge: waiting > 0 ? waiting : undefined,
+        }}
+      />
     </Tabs>
   );
 }

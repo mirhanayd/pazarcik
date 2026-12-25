@@ -11,6 +11,10 @@ type Frame = { event: string; channel?: string; data?: string | Record<string, u
 
 type InboxEvent = { conversation?: { id?: number } };
 
+type OrderEvent = { code?: string };
+
+type Listener = { channel: string; event: string; handle: (data: unknown) => void };
+
 function socketUrl(config: Config): string {
   const scheme = config.scheme === 'https' ? 'wss' : 'ws';
 
@@ -29,8 +33,7 @@ function parse<T>(value: unknown): T | null {
   }
 }
 
-function connect(config: Config, userId: number, onInbox: (event: InboxEvent) => void): () => void {
-  const channel = `private-users.${userId}.inbox`;
+function connect(config: Config, listeners: Listener[]): () => void {
   let socket: WebSocket | null = null;
   let closed = false;
   let retry: ReturnType<typeof setTimeout> | null = null;
@@ -55,10 +58,14 @@ function connect(config: Config, userId: number, onInbox: (event: InboxEvent) =>
         }
 
         try {
-          const { auth } = await api<{ auth: string }>('POST', '/broadcasting/auth', {
-            json: { socket_id: data.socket_id, channel_name: channel },
-          });
-          socket?.send(JSON.stringify({ event: 'pusher:subscribe', data: { auth, channel } }));
+          await Promise.all(
+            listeners.map(async ({ channel }) => {
+              const { auth } = await api<{ auth: string }>('POST', '/broadcasting/auth', {
+                json: { socket_id: data.socket_id, channel_name: channel },
+              });
+              socket?.send(JSON.stringify({ event: 'pusher:subscribe', data: { auth, channel } }));
+            }),
+          );
         } catch {
           socket?.close();
         }
@@ -72,9 +79,9 @@ function connect(config: Config, userId: number, onInbox: (event: InboxEvent) =>
         return;
       }
 
-      if (frame.channel === channel && frame.event === 'inbox.message.created') {
-        onInbox(parse<InboxEvent>(frame.data) ?? {});
-      }
+      listeners
+        .filter(({ channel, event }) => frame.channel === channel && frame.event === event)
+        .forEach(({ handle }) => handle(parse<unknown>(frame.data)));
     };
 
     socket.onclose = () => {
@@ -100,7 +107,7 @@ function connect(config: Config, userId: number, onInbox: (event: InboxEvent) =>
   };
 }
 
-export function useInboxRealtime(userId: number | null): void {
+export function useRealtime(userId: number | null): void {
   const meta = useMeta();
   const queryClient = useQueryClient();
   const configKey = meta.data?.realtime ? JSON.stringify(meta.data.realtime) : null;
@@ -114,15 +121,35 @@ export function useInboxRealtime(userId: number | null): void {
 
     let disconnect: (() => void) | null = null;
 
+    const refreshOrders = (code?: string) => {
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      queryClient.invalidateQueries({ queryKey: ['me', 'stores'] });
+      queryClient.invalidateQueries({ queryKey: code ? ['order', code] : ['order'] });
+    };
+
+    const listeners: Listener[] = [
+      {
+        channel: `private-users.${userId}.inbox`,
+        event: 'inbox.message.created',
+        handle: (data) => {
+          const id = (data as InboxEvent | null)?.conversation?.id;
+          queryClient.invalidateQueries({ queryKey: ['inbox'] });
+
+          if (id) {
+            queryClient.invalidateQueries({ queryKey: ['thread', id] });
+          }
+        },
+      },
+      {
+        channel: `private-users.${userId}.orders`,
+        event: 'order.updated',
+        handle: (data) => refreshOrders((data as OrderEvent | null)?.code),
+      },
+    ];
+
     const start = () => {
       disconnect?.();
-      disconnect = connect(config, userId, (event) => {
-        queryClient.invalidateQueries({ queryKey: ['inbox'] });
-
-        if (event.conversation?.id) {
-          queryClient.invalidateQueries({ queryKey: ['thread', event.conversation.id] });
-        }
-      });
+      disconnect = connect(config, listeners);
     };
 
     start();
@@ -130,6 +157,8 @@ export function useInboxRealtime(userId: number | null): void {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         start();
+        queryClient.invalidateQueries({ queryKey: ['inbox'] });
+        refreshOrders();
       } else {
         disconnect?.();
         disconnect = null;
