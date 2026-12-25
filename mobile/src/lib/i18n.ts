@@ -445,7 +445,7 @@ const en: Record<Key, string> = {
   'merchant.address': 'Street and number',
   'merchant.owner': 'Account owner',
   'merchant.setup': 'Getting ready to go live',
-  'merchant.setup.note': 'Please change: {note}',
+  'merchant.setup.note': 'Requested change: {note}',
   'merchant.setup.details': 'About the business',
   'merchant.setup.detailsHint': 'Set your category, delivery area and opening hours.',
   'merchant.setup.products': 'Add at least one product.',

@@ -196,9 +196,11 @@ class StoreApiTest extends TestCase
             ->assertJsonPath('data.sales.days.6.revenue', 340)
             ->assertJsonPath('data.sales.days.6.height', 85)
             ->assertJsonPath('data.sales.days.6.label', now()->locale('tr')->isoFormat('ddd'))
+            ->assertJsonPath('data.sales.days.6.name', now()->locale('tr')->isoFormat('D MMMM dddd'))
             ->assertJsonPath('data.best_sellers.0', ['name' => 'Adana Kebap', 'quantity' => 1, 'total' => 300])
             ->assertJsonPath('data.shortages.0.label', 'Tükendi')
             ->assertJsonPath('data.reviews.0.author', 'Şükrü I.');
+        $this->getJson($business, ['Accept-Language' => 'en'])->assertOk()->assertJsonPath('data.sales.days.6.name', now()->locale('en')->isoFormat('dddd D MMMM'));
         $this->getJson($business.'?days=30')->assertOk()->assertJsonCount(30, 'data.sales.days')->assertJsonPath('data.sales.period', 30);
 
         $this->getJson($business.'/orders?box=history')->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('meta', ['page' => 1, 'per_page' => 20, 'total' => 2, 'last_page' => 1]);

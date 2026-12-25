@@ -33,7 +33,7 @@ class OverviewResource extends JsonResource
                 'cancelled' => $this->total('cancelled'),
                 'ticks' => array_map(static fn (int $tick): float => $tick / 100, $this->ticks()),
                 'days' => array_map(fn (array $day, int $index): array => [
-                    'name' => $day['date']->isoFormat('D MMMM dddd'),
+                    'name' => $this->dayName($day),
                     'label' => $this->axisLabel($index),
                     'orders' => $day['orders'],
                     'revenue' => $day['revenue'] / 100,

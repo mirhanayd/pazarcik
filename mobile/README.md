@@ -2,7 +2,7 @@
 
 Expo SDK 58, Expo Router ve TypeScript ile yazıldı. Android ve iOS aynı koddan derlenir.
 
-Ana sayfada üç bölüm var: Al-Sat, Yemek ve Market. Müşteri siparişlerini **Profil > Siparişlerim**, işletme sahibi gelen siparişleri **Profil > İşletmelerim** altında görür. İşletme sahibi uygulamadan siparişi onaylar, yola çıkarır, ürünü tükendi olarak işaretler ve sipariş alımını durdurur. İşletme başvurusu, menü, fiyat ve çalışma saatleri web panelinde düzenlenir; uygulama oraya bağlantı verir.
+Ana sayfada üç bölüm var: Al-Sat, Yemek ve Market. Müşteri siparişlerini **Profil > Siparişlerim**, işletme sahibi gelen siparişleri **Profil > İşletmelerim** altında görür. İşletme sahibi uygulamadan restoran ya da market hesabı açar, satış özetini ve geçmiş siparişleri görür, siparişi onaylar, yola çıkarır, ürünü tükendi olarak işaretler, market stokunu günceller ve sipariş alımını durdurur. Menü, fiyat, fotoğraf ve çalışma saatleri web'deki Kontrol Paneli'nde düzenlenir; uygulama oraya bağlantı verir ve tarayıcıda aynı e-posta ile şifre istenir.
 
 ## Geliştirme
 

@@ -31,9 +31,11 @@ Web: `resources/css/base/tokens.css`. Mobil: `mobile/src/lib/theme.ts`. Simgeler
 
 Restoran ve market aynı `Store` modelini kullanır, tür alanı (`restaurant`, `market`) ayırır.
 
-1. İşletme sahibi panelden başvurur, bölüm ve ürünlerini ekler. Yönetici `/admin/stores` sayfasında yayına alır.
+1. İşletme sahibi `/business` sayfasından ya da uygulamadan restoran veya market hesabı açar, bilgilerini ve
+   ürünlerini ekleyip onaya gönderir. Yönetici `/admin/stores` sayfasında yayına alır ya da düzeltme ister;
+   hesabı işletme adına kendisi de açabilir.
 2. Müşteri teslimat yerini seçer, sepetini doldurur ve siparişi gönderir. Ödeme kapıda nakit ya da kartla yapılır.
-3. Sipariş satıcının ekranına anında düşer: onay, yola çıktı, teslim edildi. Onay süresi 15 dakikadır
+3. Sipariş işletmenin Kontrol Paneli'ne anında düşer: onay, yola çıktı, teslim edildi. Onay süresi 15 dakikadır
    (`STORE_ACCEPT_MINUTES`), süre dolarsa zamanlayıcı siparişi iptal eder.
 4. Teslimden sonra müşteri puan ve yorum bırakır. Yönetici `/admin/store-orders` sayfasından siparişi iptal edebilir
    ya da yorumu kaldırabilir.

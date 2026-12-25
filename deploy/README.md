@@ -141,7 +141,8 @@ Postalar `noreply@alanadiniz` adresinden çıkar. Başka bir adres isterseniz pa
 - **İletişim:** Panelde **Pages > İletişim** sayfasına e-posta ve telefonunuzu ekleyin, kurulumda boş gelir.
 - **Yasal metinler:** Kullanım koşulları ve gizlilik politikası taslaktır. Yayından önce KKTC'de bir avukata okutun.
 - **Köy ve mahalle listesi:** Teslimat bölgeleri bu listeden seçilir. **Districts** sayfasından kontrol edin.
-- **İşletmeler:** Başvurular **Yemek ve Market > İşletmeler** sayfasına düşer, **Yayına al** demeden sitede görünmez.
+- **İşletmeler:** Restoran ve marketler `https://alanadiniz/business` sayfasından hesap açar. Onaya gönderilenler **Yemek ve Market > İşletmeler** sayfasına düşer, **Yayına al** demeden sitede görünmez. Eksik varsa **Düzeltme iste** ile not yazın. **Kontrol Paneli** düğmesi sizi o işletmenin paneline götürür.
+- **İşletme adına hesap açma:** Aynı sayfada **İşletme Oluştur** deyin. Sahibine şifresini belirleyeceği bir e-posta gider, bu yüzden önce e-posta hizmetini bağlayın.
 - **Bildirimler:** İşletme 15 dakikada yanıt vermezse sipariş iptal olur. Sipariş ekranı kapalıyken işletmeye yalnızca telefon bildirimi haber verir, bu yüzden gerçek siparişten önce [bildirimleri kurun](../mobile/README.md#bildirimler).
 
 ## 6. Günlük işler

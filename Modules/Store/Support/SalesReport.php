@@ -115,6 +115,11 @@ final class SalesReport
         return array_map(static fn (int $index): int => (int) round($index * $step * 100), range(0, (int) ceil($highest / $step)));
     }
 
+    public function dayName(array $day): string
+    {
+        return $day['date']->isoFormat(__('store::messages.day_format'));
+    }
+
     public function axisLabel(int $index): string
     {
         $date = $this->days[$index]['date'];

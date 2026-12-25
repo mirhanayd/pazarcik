@@ -10,7 +10,7 @@
             @foreach($report->days as $day)
                 @php
                     $amount = $report->money($day['revenue']);
-                    $caption = $day['date']->isoFormat('D MMMM dddd').' · '.trans_choice('store::messages.orders_count', $day['orders'], ['count' => $day['orders']]);
+                    $caption = $report->dayName($day).' · '.trans_choice('store::messages.orders_count', $day['orders'], ['count' => $day['orders']]);
                     $edge = $loop->index < $third ? 'chart__column--start' : ($loop->index >= 2 * $third ? 'chart__column--end' : '');
                     $isHighest = $day['revenue'] === $highest;
                     $highest = $isHighest ? -1 : $highest;
@@ -44,7 +44,7 @@
         <tbody>
             @foreach(array_reverse($report->days) as $day)
                 <tr>
-                    <th scope="row">{{ $day['date']->isoFormat('D MMMM dddd') }}</th>
+                    <th scope="row">{{ $report->dayName($day) }}</th>
                     <td>{{ $day['orders'] }}</td>
                     <td>{{ $day['cancelled'] }}</td>
                     <td>{{ $report->money($day['revenue']) }}</td>
