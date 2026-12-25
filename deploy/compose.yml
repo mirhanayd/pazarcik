@@ -58,7 +58,7 @@ services:
     command:
       - sh
       - -c
-      - php artisan migrate --force && php artisan migrate --path=database/settings --force
+      - php artisan migrate --force && php artisan migrate --path=database/settings --force && php artisan settings:clear-cache
     depends_on:
       db:
         condition: service_healthy

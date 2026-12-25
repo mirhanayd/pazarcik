@@ -9,6 +9,7 @@ use DOMElement;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -23,11 +24,14 @@ use Modules\Listing\Models\Listing;
 use Modules\Location\Models\City;
 use Modules\Location\Models\District;
 use Modules\Panel\App\Livewire\PanelQuickListingForm;
+use Modules\Site\App\Settings\GeneralSettings;
 use Modules\Site\App\Support\LocalMedia;
+use Modules\Site\Filament\Admin\Pages\ManageGeneralSettings;
 use Modules\User\App\Models\Profile;
 use Modules\User\App\Models\User;
 use Modules\Video\Models\Video;
 use PHPUnit\Framework\Attributes\Test;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class WebMarketplaceTest extends TestCase
@@ -90,6 +94,29 @@ class WebMarketplaceTest extends TestCase
         $this->post(route('login'), ['email' => ' Ayse@Example.com', 'password' => 'gizli-sifre-123'])->assertRedirect();
 
         $this->assertAuthenticatedAs($user);
+    }
+
+    #[Test]
+    public function mail_comes_from_the_server_address_until_an_admin_sets_another(): void
+    {
+        $this->artisan('migrate', ['--path' => 'database/settings'])->assertSuccessful();
+        config(['mail.from.address' => 'noreply@pazarcik.test']);
+        $user = User::factory()->create();
+
+        $this->post(route('password.email'), ['email' => $user->email])->assertSessionHasNoErrors();
+        $mail = Mail::mailer()->getSymfonyTransport()->messages()->sole();
+        $this->assertSame('noreply@pazarcik.test', $mail->getEnvelope()->getSender()->getAddress());
+        $this->assertSame($user->email, $mail->getEnvelope()->getRecipients()[0]->getAddress());
+        $this->assertSame('Şifrenizi sıfırlayın', $mail->getOriginalMessage()->getSubject());
+        $this->assertStringNotContainsString('password reset', $mail->getOriginalMessage()->getTextBody());
+
+        $this->actingAs($user->assignRole(Role::findOrCreate('admin')));
+        $page = Livewire::test(ManageGeneralSettings::class)->call('save')->assertHasNoFormErrors();
+        $this->assertSame('', app(GeneralSettings::class)->refresh()->sender_email);
+
+        $page->fillForm(['sender_email' => 'destek@pazarcik.test'])->call('save')->assertHasNoFormErrors();
+        $this->get('/')->assertOk();
+        $this->assertSame('destek@pazarcik.test', config('mail.from.address'));
     }
 
     #[Test]

@@ -46,7 +46,7 @@ class ManageGeneralSettings extends SettingsPage
             'home_slides' => $this->normalizeHomeSlides($data['home_slides'] ?? $defaults['home_slides']),
             'site_logo' => $data['site_logo'] ?? null,
             'sender_name' => filled($data['sender_name'] ?? null) ? $data['sender_name'] : $defaults['sender_name'],
-            'sender_email' => filled($data['sender_email'] ?? null) ? $data['sender_email'] : $defaults['sender_email'],
+            'sender_email' => $data['sender_email'] ?? null,
             'default_language' => filled($data['default_language'] ?? null) ? $data['default_language'] : $defaults['default_language'],
             'default_country_code' => filled($data['default_country_code'] ?? null) ? $data['default_country_code'] : $defaults['default_country_code'],
             'currencies' => $this->normalizeCurrencies($data['currencies'] ?? $defaults['currencies']),
@@ -71,6 +71,7 @@ class ManageGeneralSettings extends SettingsPage
     {
         $data['home_slides'] = $this->normalizeHomeSlides($data['home_slides'] ?? []);
         $data['currencies'] = $this->normalizeCurrencies($data['currencies'] ?? []);
+        $data['sender_email'] = (string) ($data['sender_email'] ?? '');
 
         return $data;
     }
@@ -109,8 +110,8 @@ class ManageGeneralSettings extends SettingsPage
                 TextInput::make('sender_email')
                     ->label('Sender Email')
                     ->email()
-                    ->default($defaults['sender_email'])
-                    ->required()
+                    ->placeholder($defaults['sender_email'])
+                    ->nullable()
                     ->maxLength(255),
                 Select::make('default_language')
                     ->label('Default Language')
