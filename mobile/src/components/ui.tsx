@@ -191,7 +191,7 @@ export function Segmented<T extends string>({
   value,
   onChange,
 }: {
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; marked?: boolean }[];
   value: T;
   onChange: (value: T) => void;
 }) {
@@ -217,9 +217,15 @@ export function Segmented<T extends string>({
               backgroundColor: active ? palette.raised : 'transparent',
             }}
           >
-            <RNText style={{ fontSize: 15, fontWeight: active ? '600' : '400', color: active ? palette.text : palette.textSecondary }}>
+            <RNText
+              numberOfLines={1}
+              style={{ fontSize: 15, fontWeight: active ? '600' : '400', color: active ? palette.text : palette.textSecondary }}
+            >
               {option.label}
             </RNText>
+            {option.marked ? (
+              <View style={{ position: 'absolute', top: 6, right: 6, width: 6, height: 6, borderRadius: 3, backgroundColor: palette.danger }} />
+            ) : null}
           </Pressable>
         );
       })}

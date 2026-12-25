@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Store\Http\Controllers\Api\V1;
 
+use App\Support\PageMeta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -21,12 +22,7 @@ class OrderController extends Controller
 
         return response()->json([
             'data' => OrderResource::collection($orders->items())->resolve($request),
-            'meta' => [
-                'page' => $orders->currentPage(),
-                'per_page' => $orders->perPage(),
-                'total' => $orders->total(),
-                'last_page' => $orders->lastPage(),
-            ],
+            'meta' => PageMeta::of($orders),
         ]);
     }
 

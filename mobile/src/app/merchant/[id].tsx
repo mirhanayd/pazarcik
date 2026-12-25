@@ -1,36 +1,36 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, FlatList, View } from 'react-native';
+import { Alert, FlatList, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthGate } from '@/components/AuthGate';
+import { MerchantHistory } from '@/components/MerchantHistory';
+import { MerchantLinks } from '@/components/MerchantLinks';
 import { MerchantOrder } from '@/components/MerchantOrder';
+import { MerchantOverview } from '@/components/MerchantOverview';
+import { MerchantProducts } from '@/components/MerchantProducts';
+import { MerchantSetup } from '@/components/MerchantSetup';
 import { Centered, Failed, Loading, Notice, Refresh, Segmented, Text, Toggle } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
-import { formatMoney } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { useMyStores, useStoreOrders, useStoreProducts } from '@/lib/queries';
-import { spacing, usePalette } from '@/lib/theme';
-import type { OwnedStore, Product } from '@/lib/types';
+import { useMyStores, useStoreOrders } from '@/lib/queries';
+import { spacing } from '@/lib/theme';
+import type { OwnedStore } from '@/lib/types';
 
-type Section = 'orders' | 'products' | 'history';
-
-const SECTIONS: Section[] = ['orders', 'products', 'history'];
+type Section = 'overview' | 'orders' | 'products' | 'history';
 
 export default function MerchantStoreScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, section } = useLocalSearchParams<{ id: string; section?: string }>();
 
   return (
     <AuthGate>
-      <MerchantStore id={Number(id)} />
+      <MerchantStore id={Number(id)} opening={section === 'orders' ? 'orders' : 'overview'} />
     </AuthGate>
   );
 }
 
-function MerchantStore({ id }: { id: number }) {
-  const queryClient = useQueryClient();
+function MerchantStore({ id, opening }: { id: number; opening: Section }) {
   const stores = useMyStores(true);
-  const [section, setSection] = useState<Section>('orders');
   const store = stores.data?.data.find((item) => item.id === id);
 
   if (stores.isLoading) {
@@ -41,9 +41,37 @@ function MerchantStore({ id }: { id: number }) {
     return <Failed onRetry={() => stores.refetch()} />;
   }
 
+  return (
+    <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
+      <Stack.Screen options={{ title: store.name }} />
+      {store.was_ever_live ? (
+        <ControlPanel store={store} opening={opening} />
+      ) : (
+        <ScrollView
+          contentContainerStyle={{ padding: spacing.md, gap: spacing.lg }}
+          refreshControl={<Refresh refreshing={stores.isRefetching} onRefresh={stores.refetch} />}
+        >
+          <MerchantSetup store={store} />
+          {store.setup ? null : <MerchantLinks store={store} />}
+        </ScrollView>
+      )}
+    </SafeAreaView>
+  );
+}
+
+function ControlPanel({ store, opening }: { store: OwnedStore; opening: Section }) {
+  const queryClient = useQueryClient();
+  const [section, setSection] = useState(opening);
+  const options: { value: Section; label: string; marked?: boolean }[] = [
+    { value: 'overview', label: t('merchant.overview') },
+    { value: 'orders', label: t('merchant.orders'), marked: store.waiting_orders > 0 },
+    { value: 'products', label: t(`merchant.products.${store.type}`) },
+    { value: 'history', label: t('merchant.history') },
+  ];
+
   const setAccepting = async (accepting: boolean) => {
     try {
-      await api('POST', `/me/stores/${id}/accepting`, { json: { accepting } });
+      await api('POST', `/me/stores/${store.id}/accepting`, { json: { accepting } });
       await queryClient.invalidateQueries({ queryKey: ['me', 'stores'], exact: true });
     } catch (error) {
       Alert.alert(errorMessage(error));
@@ -51,8 +79,7 @@ function MerchantStore({ id }: { id: number }) {
   };
 
   return (
-    <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: store.name }} />
+    <>
       <View style={{ paddingHorizontal: spacing.md, paddingBottom: spacing.sm, gap: spacing.md }}>
         {store.status === 'approved' ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -65,17 +92,20 @@ function MerchantStore({ id }: { id: number }) {
             <Toggle label={t('merchant.accepting')} value={store.is_accepting_orders} onChange={setAccepting} />
           </View>
         ) : (
-          <Notice tone="warning">{store.status_label}</Notice>
+          <Notice tone="warning">{store.status_hint ?? store.status_label}</Notice>
         )}
-        <Segmented options={SECTIONS.map((value) => ({ value, label: t(`merchant.${value}`) }))} value={section} onChange={setSection} />
+        <Segmented options={options} value={section} onChange={setSection} />
       </View>
-      {section === 'products' ? <Products store={store} /> : <Orders key={section} store={store} box={section === 'orders' ? 'open' : 'history'} />}
-    </SafeAreaView>
+      {section === 'overview' ? <MerchantOverview store={store} onShowOrders={() => setSection('orders')} /> : null}
+      {section === 'orders' ? <OpenOrders store={store} /> : null}
+      {section === 'products' ? <MerchantProducts store={store} /> : null}
+      {section === 'history' ? <MerchantHistory store={store} /> : null}
+    </>
   );
 }
 
-function Orders({ store, box }: { store: OwnedStore; box: 'open' | 'history' }) {
-  const orders = useStoreOrders(store.id, box, true);
+function OpenOrders({ store }: { store: OwnedStore }) {
+  const orders = useStoreOrders(store.id);
 
   if (orders.isLoading) {
     return <Loading />;
@@ -95,79 +125,10 @@ function Orders({ store, box }: { store: OwnedStore; box: 'open' | 'history' }) 
       contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}
       ListEmptyComponent={
         <Centered>
-          <Text muted>{t(box === 'open' ? 'merchant.noOrders' : 'merchant.noHistory')}</Text>
+          <Text muted>{t('merchant.noOrders')}</Text>
         </Centered>
       }
       refreshControl={<Refresh refreshing={orders.isRefetching} onRefresh={orders.refetch} />}
     />
-  );
-}
-
-function Products({ store }: { store: OwnedStore }) {
-  const products = useStoreProducts(store.id, true);
-
-  if (products.isLoading) {
-    return <Loading />;
-  }
-
-  if (!products.data) {
-    return <Failed onRetry={() => products.refetch()} />;
-  }
-
-  return (
-    <FlatList
-      data={products.data.data}
-      keyExtractor={(product) => String(product.id)}
-      renderItem={({ item }) => <ProductSwitch store={store} product={item} />}
-      contentContainerStyle={{ padding: spacing.md }}
-      ListEmptyComponent={
-        <Centered>
-          <Text muted>{t('store.noProducts')}</Text>
-        </Centered>
-      }
-      refreshControl={<Refresh refreshing={products.isRefetching} onRefresh={products.refetch} />}
-    />
-  );
-}
-
-function ProductSwitch({ store, product }: { store: OwnedStore; product: Product }) {
-  const palette = usePalette();
-  const queryClient = useQueryClient();
-
-  const setAvailable = async (available: boolean) => {
-    try {
-      await api('POST', `/me/stores/${store.id}/products/${product.id}/availability`, { json: { available } });
-      await queryClient.invalidateQueries({ queryKey: ['me', 'stores', store.id, 'products'] });
-      queryClient.invalidateQueries({ queryKey: ['store', store.id] });
-    } catch (error) {
-      Alert.alert(errorMessage(error));
-    }
-  };
-
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
-        paddingVertical: spacing.sm,
-        borderBottomWidth: 1,
-        borderBottomColor: palette.border,
-      }}
-    >
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text>{product.name}</Text>
-        <Text variant="caption" muted>
-          {[
-            formatMoney(product.price, store.currency),
-            product.stock !== null ? t('merchant.stock', { count: product.stock }) : null,
-            product.is_orderable ? null : t('store.soldOut'),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </Text>
-      </View>
-      <Toggle label={product.name} value={product.is_available} onChange={setAvailable} />
-    </View>
   );
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Store\Http\Controllers\Api\V1;
 
+use App\Support\PageMeta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -35,12 +36,7 @@ class StoreController extends Controller
 
         return response()->json([
             'data' => StoreResource::collection($stores->items())->resolve($request),
-            'meta' => [
-                'page' => $stores->currentPage(),
-                'per_page' => $stores->perPage(),
-                'total' => $stores->total(),
-                'last_page' => $stores->lastPage(),
-            ],
+            'meta' => PageMeta::of($stores),
             'categories' => array_map(static fn (string $key): array => [
                 'key' => $key,
                 'name' => __('store::messages.category_'.$key),

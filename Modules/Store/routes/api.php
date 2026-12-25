@@ -25,7 +25,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('orders/{order}/review', [OrderController::class, 'review'])->name('orders.review');
 
-    Route::get('me/stores', [BusinessController::class, 'stores'])->name('me.stores.index');
+    Route::get('me/stores', [BusinessController::class, 'index'])->name('me.stores.index');
+    Route::post('me/stores', [BusinessController::class, 'store'])->middleware('throttle:10,1')->name('me.stores.store');
 
     Route::middleware(EnsureStoreOwner::class)
         ->prefix('me/stores/{store}')
@@ -33,6 +34,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->name('me.stores.')
         ->scopeBindings()
         ->group(function (): void {
+            Route::get('/', [BusinessController::class, 'overview'])->name('overview');
+            Route::post('submit', [BusinessController::class, 'submit'])->name('submit');
             Route::post('accepting', [BusinessController::class, 'accepting'])->name('accepting');
             Route::get('orders', [BusinessController::class, 'orders'])->name('orders.index');
             Route::post('orders/{order}/{action}', [BusinessController::class, 'updateOrder'])
@@ -40,5 +43,6 @@ Route::middleware('auth:sanctum')->group(function (): void {
                 ->name('orders.update');
             Route::get('products', [BusinessController::class, 'products'])->name('products.index');
             Route::post('products/{product}/availability', [BusinessController::class, 'availability'])->name('products.availability');
+            Route::post('products/{product}/stock', [BusinessController::class, 'stock'])->name('products.stock');
         });
 });

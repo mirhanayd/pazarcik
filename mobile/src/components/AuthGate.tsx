@@ -4,7 +4,7 @@ import { useAuth } from '@/lib/auth';
 import { t } from '@/lib/i18n';
 import { Button, Centered, Loading, Text } from './ui';
 
-export function AuthGate({ children }: { children: ReactNode }) {
+export function AuthGate({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const { user, ready } = useAuth();
 
   if (!ready) {
@@ -24,6 +24,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
           onPress={() => router.push('/register')}
           style={{ alignSelf: 'stretch' }}
         />
+        {footer}
       </Centered>
     );
   }

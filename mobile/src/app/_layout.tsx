@@ -51,6 +51,7 @@ export default function RootLayout() {
             <Stack.Screen name="orders/index" options={{ title: t('orders.mine') }} />
             <Stack.Screen name="orders/[code]" options={{ title: '' }} />
             <Stack.Screen name="merchant/index" options={{ title: t('merchant.mine') }} />
+            <Stack.Screen name="merchant/new" options={{ title: t('merchant.new') }} />
             <Stack.Screen name="merchant/[id]" options={{ title: '' }} />
             <Stack.Screen name="login" options={{ title: t('auth.login'), presentation: 'modal' }} />
             <Stack.Screen name="register" options={{ title: t('auth.register'), presentation: 'modal' }} />

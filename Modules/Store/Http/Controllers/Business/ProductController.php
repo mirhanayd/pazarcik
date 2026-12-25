@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\Store\Http\Requests\ProductRequest;
+use Modules\Store\Http\Requests\StockRequest;
 use Modules\Store\Models\Store;
 use Modules\Store\Models\StoreProduct;
 
@@ -69,10 +70,9 @@ class ProductController extends Controller
         return back();
     }
 
-    public function stock(Request $request, Store $store, StoreProduct $product): RedirectResponse
+    public function stock(StockRequest $request, Store $store, StoreProduct $product): RedirectResponse
     {
-        $stock = $request->validate(['stock' => ['nullable', 'integer', 'min:0', 'max:999999']])['stock'] ?? null;
-        $product->setStock($stock === null ? null : (int) $stock);
+        $product->setStock($request->stock());
 
         return back()->with('success', __('store::messages.stock_saved', ['name' => $product->getAttribute('name')]));
     }

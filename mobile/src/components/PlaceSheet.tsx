@@ -24,6 +24,7 @@ export function usePlaces(allowed?: number[]): Place[] {
 
 export function PlaceSheet({
   visible,
+  title = t('place.choose'),
   places,
   selected,
   allowAll = false,
@@ -31,6 +32,7 @@ export function PlaceSheet({
   onClose,
 }: {
   visible: boolean;
+  title?: string;
   places: Place[];
   selected: Place | null;
   allowAll?: boolean;
@@ -71,7 +73,7 @@ export function PlaceSheet({
   );
 
   return (
-    <Sheet visible={visible} title={t('place.choose')} onClose={onClose}>
+    <Sheet visible={visible} title={title} onClose={onClose}>
       <View style={{ padding: spacing.md }}>
         <SearchInput value={text} onChangeText={setText} placeholder={t('place.search')} />
       </View>

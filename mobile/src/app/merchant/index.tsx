@@ -1,5 +1,5 @@
-import { Link } from 'expo-router';
-import { FlatList, Linking, Pressable, View } from 'react-native';
+import { Link, router } from 'expo-router';
+import { FlatList, Pressable, View } from 'react-native';
 import { AuthGate } from '@/components/AuthGate';
 import { storeIcons } from '@/components/StoreRow';
 import { Button, Failed, Loading, Picture, Refresh, Text } from '@/components/ui';
@@ -27,7 +27,7 @@ function Stores() {
     return <Failed onRetry={() => stores.refetch()} />;
   }
 
-  const { data, panel_url: panelUrl } = stores.data;
+  const { data } = stores.data;
 
   return (
     <FlatList
@@ -43,9 +43,9 @@ function Stores() {
       }
       ListFooterComponent={
         <Button
-          title={data.length > 0 ? t('merchant.manage') : t('merchant.join')}
+          title={t('merchant.openAccount')}
           kind={data.length > 0 ? 'secondary' : 'primary'}
-          onPress={() => Linking.openURL(panelUrl)}
+          onPress={() => router.push('/merchant/new')}
           style={{ marginTop: spacing.lg }}
         />
       }
@@ -58,7 +58,7 @@ function StoreItem({ store }: { store: OwnedStore }) {
   const waiting = store.waiting_orders > 0;
 
   return (
-    <Link href={{ pathname: '/merchant/[id]', params: { id: String(store.id) } }} asChild>
+    <Link href={{ pathname: '/merchant/[id]', params: { id: String(store.id), ...(waiting ? { section: 'orders' } : {}) } }} asChild>
       <Pressable
         accessibilityRole="link"
         style={{
@@ -76,11 +76,14 @@ function StoreItem({ store }: { store: OwnedStore }) {
             {store.name}
           </Text>
           <Text variant="caption" style={{ color: waiting ? palette.accent : palette.textSecondary, fontWeight: waiting ? '600' : '400' }}>
-            {waiting
-              ? t('merchant.waiting', { count: store.waiting_orders })
-              : store.status === 'approved'
-                ? store.availability
-                : store.status_label}
+            {[
+              t(`merchant.type.${store.type}`),
+              waiting
+                ? t('merchant.waiting', { count: store.waiting_orders })
+                : store.status === 'approved'
+                  ? store.availability
+                  : store.status_label,
+            ].join(' · ')}
           </Text>
         </View>
         <Text muted>›</Text>

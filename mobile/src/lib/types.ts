@@ -220,10 +220,41 @@ export type Order = {
 export type OrderDefaults = { name: string | null; phone: string | null; district_id: number | null; address: string | null };
 
 export type OwnedStore = Store & {
-  status: 'pending' | 'approved' | 'suspended';
+  status: 'draft' | 'pending' | 'approved' | 'suspended';
   status_label: string;
+  status_hint: string | null;
+  was_ever_live: boolean;
+  setup: { details: boolean; products: boolean } | null;
+  review_note: string | null;
   is_accepting_orders: boolean;
   waiting_orders: number;
+  open_orders: number;
+  links: { settings: string; products: string; new_product: string };
+};
+
+export type SalesDay = { name: string; label: string; orders: number; revenue: number; height: number };
+
+export type Sales = {
+  period: number;
+  periods: number[];
+  revenue: number;
+  revenue_change: string | null;
+  orders: number;
+  orders_change: string | null;
+  average_basket: number;
+  cancelled: number;
+  ticks: number[];
+  days: SalesDay[];
+};
+
+export type StoreOverview = {
+  today: { orders: number; delivered: number; revenue: number };
+  sales: Sales;
+  best_sellers: { name: string; quantity: number; total: number }[];
+  shortages: { id: number; name: string; label: string; is_orderable: boolean }[];
+  reviews: { code: string; author: string; rating: number; review: string | null; at: string }[];
 };
 
 export type StoreOrders = { data: Order[]; minutes: number[]; reasons: { key: string; name: string }[] };
+
+export type StoreHistory = StoreOrders & Page<Order>;

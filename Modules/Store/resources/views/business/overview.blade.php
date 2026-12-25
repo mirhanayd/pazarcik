@@ -3,8 +3,8 @@
 @php
     $type = (string) $store->getAttribute('type');
     $sales = [
-        [__('store::messages.revenue'), $report->money($report->total('revenue')), $report->change('revenue')],
-        [__('store::messages.orders_total'), $report->total('orders'), $report->change('orders')],
+        [__('store::messages.revenue'), $report->money($report->total('revenue')), $report->changeSinceLabel('revenue')],
+        [__('store::messages.orders_total'), $report->total('orders'), $report->changeSinceLabel('orders')],
         [__('store::messages.average_basket'), $report->money($report->averageBasket()), null],
         [__('store::messages.cancelled_total'), $report->total('cancelled'), null],
     ];
@@ -49,7 +49,7 @@
                     <div class="metric">
                         <span class="metric__label">{{ $label }}</span>
                         <span class="metric__value">{{ $value }}</span>
-                        @if($change !== null)<span class="metric__note">{{ __('store::messages.change_since', ['change' => \Modules\Store\Support\SalesReport::changeLabel($change), 'count' => $report->period]) }}</span>@endif
+                        @if($change !== null)<span class="metric__note">{{ $change }}</span>@endif
                     </div>
                 @endforeach
             </div>

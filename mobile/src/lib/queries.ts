@@ -12,8 +12,10 @@ import type {
   Page,
   Product,
   Quote,
+  StoreHistory,
   StoreMenu,
   StoreOrders,
+  StoreOverview,
   StorePage,
   StoreType,
   Thread,
@@ -149,25 +151,43 @@ export function useOrderDefaults(enabled: boolean) {
 export function useMyStores(enabled: boolean) {
   return useQuery({
     queryKey: ['me', 'stores'],
-    queryFn: () => api<{ data: OwnedStore[]; panel_url: string }>('GET', '/me/stores'),
+    queryFn: () => api<{ data: OwnedStore[] }>('GET', '/me/stores'),
     enabled,
+    refetchInterval: LIVE_INTERVAL,
   });
 }
 
-export function useStoreOrders(storeId: number, box: 'open' | 'history', enabled: boolean) {
+export function useStoreOverview(storeId: number, days: number) {
   return useQuery({
-    queryKey: ['me', 'stores', storeId, 'orders', box],
-    queryFn: () => api<StoreOrders>('GET', `/me/stores/${storeId}/orders`, { query: { box } }),
-    enabled,
-    refetchInterval: box === 'open' ? LIVE_INTERVAL : false,
+    queryKey: ['me', 'stores', storeId, 'overview', days],
+    queryFn: () => api<{ data: StoreOverview }>('GET', `/me/stores/${storeId}`, { query: { days } }),
+    placeholderData: keepPreviousData,
   });
 }
 
-export function useStoreProducts(storeId: number, enabled: boolean) {
+export function useStoreOrders(storeId: number) {
+  return useQuery({
+    queryKey: ['me', 'stores', storeId, 'orders'],
+    queryFn: () => api<StoreOrders>('GET', `/me/stores/${storeId}/orders`),
+    refetchInterval: LIVE_INTERVAL,
+  });
+}
+
+export function useStoreHistory(storeId: number, term: string) {
+  return useInfiniteQuery({
+    queryKey: ['me', 'stores', storeId, 'history', term],
+    queryFn: ({ pageParam }) =>
+      api<StoreHistory>('GET', `/me/stores/${storeId}/orders`, { query: { box: 'history', q: term, page: pageParam } }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.meta.page < last.meta.last_page ? last.meta.page + 1 : undefined),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useStoreProducts(storeId: number) {
   return useQuery({
     queryKey: ['me', 'stores', storeId, 'products'],
     queryFn: () => api<{ data: Product[] }>('GET', `/me/stores/${storeId}/products`),
-    enabled,
   });
 }
 

@@ -138,6 +138,78 @@ class StoreApiTest extends TestCase
     }
 
     #[Test]
+    public function a_business_account_is_opened_and_sent_for_review_from_the_app(): void
+    {
+        $account = ['type' => 'market', 'business_name' => 'Köşe Market', 'phone' => '0533 811 22 33', 'district_id' => $this->village(), 'address' => 'Sahil Yolu 5'];
+        $this->postJson('/api/v1/me/stores', $account)->assertUnauthorized();
+
+        Sanctum::actingAs(User::factory()->create());
+        $this->postJson('/api/v1/me/stores', ['type' => 'kiosk'])->assertUnprocessable()->assertJsonValidationErrors(['type', 'business_name', 'phone', 'district_id', 'address']);
+        $id = $this->postJson('/api/v1/me/stores', $account)->assertCreated()
+            ->assertJsonPath('data.status', 'draft')
+            ->assertJsonPath('data.setup', ['details' => false, 'products' => false])
+            ->assertJsonPath('data.was_ever_live', false)
+            ->assertJsonPath('data.district', 'Alsancak')
+            ->json('data.id');
+        $store = Store::query()->findOrFail($id);
+        $this->postJson("/api/v1/me/stores/{$id}/submit")->assertUnprocessable()->assertJsonValidationErrorFor('store');
+
+        $store->updateDetails($this->storeDetails(['type' => 'market', 'name' => 'Köşe Market', 'categories' => ['grocery']]));
+        $this->product($store);
+        $this->getJson('/api/v1/me/stores')->assertOk()
+            ->assertJsonPath('data.0.setup', ['details' => true, 'products' => true])
+            ->assertJsonPath('data.0.links.settings', route('business.settings', $store));
+        $this->postJson("/api/v1/me/stores/{$id}/submit")->assertOk()
+            ->assertJsonPath('data.status', 'pending')
+            ->assertJsonPath('data.setup', null)
+            ->assertJsonPath('data.status_hint', __('store::messages.store_status_pending_hint'));
+
+        $store->refresh()->sendBack('Kapak fotoğrafı ekleyin.');
+        $this->getJson('/api/v1/me/stores')->assertOk()->assertJsonPath('data.0.status', 'draft')->assertJsonPath('data.0.review_note', 'Kapak fotoğrafı ekleyin.');
+    }
+
+    #[Test]
+    public function the_overview_and_past_orders_reach_the_app(): void
+    {
+        [$owner, $stranger] = User::factory()->count(2)->create()->all();
+        $store = $this->openStore($owner);
+        $this->product($store, ['price' => '300']);
+        $this->product($store, ['name' => 'Ayran', 'is_available' => false]);
+        $order = $this->placeOrder($store, changes: ['name' => 'Şükrü Işık']);
+        $order->accept(30);
+        $order->dispatchCourier();
+        $order->complete();
+        $order->addReview(4, 'Sıcak geldi.');
+        $this->placeOrder($store)->cancel(StoreOrder::ACTOR_STORE, 'Ürün kalmadı');
+        $this->placeOrder($store);
+        $business = '/api/v1/me/stores/'.$store->getKey();
+
+        Sanctum::actingAs($owner);
+        $this->getJson('/api/v1/me/stores')->assertOk()->assertJsonPath('data.0.open_orders', 1)->assertJsonPath('data.0.waiting_orders', 1);
+        $this->getJson($business)->assertOk()
+            ->assertJsonPath('data.today', ['orders' => 2, 'delivered' => 1, 'revenue' => 340])
+            ->assertJsonPath('data.sales.revenue', 340)
+            ->assertJsonPath('data.sales.revenue_change', null)
+            ->assertJsonPath('data.sales.cancelled', 1)
+            ->assertJsonPath('data.sales.ticks', [0, 200, 400])
+            ->assertJsonCount(7, 'data.sales.days')
+            ->assertJsonPath('data.sales.days.6.revenue', 340)
+            ->assertJsonPath('data.sales.days.6.height', 85)
+            ->assertJsonPath('data.sales.days.6.label', now()->locale('tr')->isoFormat('ddd'))
+            ->assertJsonPath('data.best_sellers.0', ['name' => 'Adana Kebap', 'quantity' => 1, 'total' => 300])
+            ->assertJsonPath('data.shortages.0.label', 'Tükendi')
+            ->assertJsonPath('data.reviews.0.author', 'Şükrü I.');
+        $this->getJson($business.'?days=30')->assertOk()->assertJsonCount(30, 'data.sales.days')->assertJsonPath('data.sales.period', 30);
+
+        $this->getJson($business.'/orders?box=history')->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('meta', ['page' => 1, 'per_page' => 20, 'total' => 2, 'last_page' => 1]);
+        $this->getJson($business.'/orders?box=history&q=sukru')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.code', $order->getAttribute('code'));
+
+        Sanctum::actingAs($stranger);
+        $this->getJson($business)->assertNotFound();
+        $this->postJson($business.'/submit')->assertNotFound();
+    }
+
+    #[Test]
     public function a_business_is_paused_and_stocked_only_by_its_owner(): void
     {
         [$owner, $stranger] = User::factory()->count(2)->create()->all();
@@ -151,11 +223,15 @@ class StoreApiTest extends TestCase
         $this->postJson($merchant.'/accepting', ['accepting' => true])->assertOk()->assertJsonPath('data.is_open', true);
         $this->postJson("{$merchant}/products/{$product->getKey()}/availability", ['available' => false])->assertOk()->assertJsonPath('data.is_orderable', false);
         $this->getJson($merchant.'/products')->assertOk()->assertJsonPath('data.0.is_available', false);
+        $this->postJson("{$merchant}/products/{$product->getKey()}/stock", ['stock' => 12])->assertOk()->assertJsonPath('data.stock', 12);
+        $this->postJson("{$merchant}/products/{$product->getKey()}/stock", ['stock' => -1])->assertUnprocessable()->assertJsonValidationErrorFor('stock');
+        $this->postJson("{$merchant}/products/{$product->getKey()}/stock", ['stock' => null])->assertOk()->assertJsonPath('data.stock', null);
 
         Sanctum::actingAs($stranger);
         $this->postJson($merchant.'/accepting', ['accepting' => false])->assertNotFound();
         $this->getJson($merchant.'/orders')->assertNotFound();
         $this->postJson("{$merchant}/products/{$product->getKey()}/availability", ['available' => true])->assertNotFound();
+        $this->postJson("{$merchant}/products/{$product->getKey()}/stock", ['stock' => 5])->assertNotFound();
         $this->getJson('/api/v1/me/stores')->assertOk()->assertJsonCount(0, 'data');
     }
 }

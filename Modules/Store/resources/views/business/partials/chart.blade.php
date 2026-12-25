@@ -25,7 +25,7 @@
     <div class="chart__scale" aria-hidden="true">@foreach($ticks as $tick)<span>{{ $report->money($tick) }}</span>@endforeach</div>
     <div class="chart__axis" aria-hidden="true">
         @foreach($report->days as $day)
-            <span>{{ match (true) { $report->period <= 7 => $day['date']->isoFormat('ddd'), $loop->remaining % 7 === 0 => $day['date']->isoFormat('D MMM'), default => '' } }}</span>
+            <span>{{ $report->axisLabel($loop->index) }}</span>
         @endforeach
     </div>
 </figure>

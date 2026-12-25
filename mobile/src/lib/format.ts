@@ -41,10 +41,16 @@ export function formatDate(iso: string | null): string {
   return new Intl.DateTimeFormat(region, { month: 'long', year: 'numeric' }).format(new Date(iso));
 }
 
-export function formatRating(rating: number, count: number): string {
-  const value = new Intl.NumberFormat(region, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rating);
+export function formatAverage(rating: number): string {
+  return new Intl.NumberFormat(region, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rating);
+}
 
-  return `★ ${value} (${count})`;
+export function formatRating(rating: number, count: number): string {
+  return `★ ${formatAverage(rating)} (${count})`;
+}
+
+export function formatDay(iso: string): string {
+  return new Intl.DateTimeFormat(region, { day: 'numeric', month: 'short' }).format(new Date(iso));
 }
 
 export function formatTime(iso: string): string {

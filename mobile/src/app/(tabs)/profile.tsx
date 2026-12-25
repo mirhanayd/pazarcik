@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Modal, ScrollView, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthGate } from '@/components/AuthGate';
 import { ListingCard } from '@/components/ListingCard';
@@ -14,8 +14,16 @@ import { spacing, usePalette } from '@/lib/theme';
 import type { Listing } from '@/lib/types';
 
 export default function ProfileScreen() {
+  const palette = usePalette();
+
   return (
-    <AuthGate>
+    <AuthGate
+      footer={
+        <Pressable accessibilityRole="link" onPress={() => router.push('/merchant/new')} hitSlop={12}>
+          <Text style={{ color: palette.accent }}>{t('merchant.openAccount')}</Text>
+        </Pressable>
+      }
+    >
       <Profile />
     </AuthGate>
   );

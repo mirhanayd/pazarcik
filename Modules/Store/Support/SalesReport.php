@@ -66,6 +66,15 @@ final class SalesReport
         return $before === 0 ? null : (int) round(($this->total($field) - $before) / $before * 100);
     }
 
+    public function changeSinceLabel(string $field): ?string
+    {
+        $change = $this->change($field);
+
+        return $change === null
+            ? null
+            : __('store::messages.change_since', ['change' => self::changeLabel($change), 'count' => $this->period]);
+    }
+
     public static function changeLabel(int $change): string
     {
         $sign = match (true) {
@@ -104,6 +113,17 @@ final class SalesReport
         $step = max(1, $factor * $magnitude);
 
         return array_map(static fn (int $index): int => (int) round($index * $step * 100), range(0, (int) ceil($highest / $step)));
+    }
+
+    public function axisLabel(int $index): string
+    {
+        $date = $this->days[$index]['date'];
+
+        return match (true) {
+            $this->period <= 7 => $date->isoFormat('ddd'),
+            ($this->period - 1 - $index) % 7 === 0 => $date->isoFormat('D MMM'),
+            default => '',
+        };
     }
 
     public function heightOf(array $day): float

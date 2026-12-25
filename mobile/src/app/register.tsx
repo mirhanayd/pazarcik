@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import { Button, Field, KeyboardSpace, Text, Toggle } from '@/components/ui';
-import { ApiError } from '@/lib/api';
+import { Pressable, ScrollView } from 'react-native';
+import { AccountFields, EMPTY_ACCOUNT, isAccountComplete } from '@/components/AccountFields';
+import { Button, KeyboardSpace, Text } from '@/components/ui';
+import { errorMessage, fieldErrors } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { t } from '@/lib/i18n';
 import { spacing, usePalette } from '@/lib/theme';
@@ -10,29 +11,23 @@ import { spacing, usePalette } from '@/lib/theme';
 export default function RegisterScreen() {
   const palette = usePalette();
   const { register } = useAuth();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [accepted, setAccepted] = useState(false);
+  const [account, setAccount] = useState(EMPTY_ACCOUNT);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
     setBusy(true);
     setErrors({});
+    setProblem(null);
 
     try {
-      await register(name.trim(), email.trim(), password);
+      await register(account.name.trim(), account.email.trim(), account.password);
       router.back();
-    } catch (caught) {
-      if (caught instanceof ApiError) {
-        setErrors({
-          ...Object.fromEntries(Object.entries(caught.errors).map(([key, value]) => [key, value[0]])),
-          form: Object.keys(caught.errors).length === 0 ? caught.message : '',
-        });
-      } else {
-        setErrors({ form: t('common.error') });
-      }
+    } catch (error) {
+      const invalid = fieldErrors(error);
+      setErrors(invalid);
+      setProblem(Object.keys(invalid).length === 0 ? errorMessage(error) : null);
     } finally {
       setBusy(false);
     }
@@ -41,32 +36,9 @@ export default function RegisterScreen() {
   return (
     <KeyboardSpace>
       <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
-        <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" error={errors.name} />
-        <Field
-          label={t('auth.email')}
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          autoComplete="email"
-          error={errors.email}
-        />
-        <Field
-          label={t('auth.password')}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoComplete="new-password"
-          error={errors.password}
-        />
-        <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
-          <Toggle label={t('auth.terms')} value={accepted} onChange={setAccepted} />
-          <Text variant="caption" style={{ flex: 1 }}>
-            {t('auth.terms')}
-          </Text>
-        </View>
-        {errors.form ? <Text style={{ color: palette.danger }}>{errors.form}</Text> : null}
-        <Button title={t('auth.register')} onPress={submit} loading={busy} disabled={!name || !email || password.length < 8 || !accepted} />
+        <AccountFields account={account} errors={errors} onChange={setAccount} />
+        {problem ? <Text style={{ color: palette.danger }}>{problem}</Text> : null}
+        <Button title={t('auth.register')} onPress={submit} loading={busy} disabled={!isAccountComplete(account)} />
         <Pressable accessibilityRole="link" onPress={() => router.replace('/login')}>
           <Text style={{ color: palette.accent, textAlign: 'center' }}>{t('auth.haveAccount')}</Text>
         </Pressable>

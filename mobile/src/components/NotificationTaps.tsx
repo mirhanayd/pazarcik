@@ -6,7 +6,7 @@ function destination(data: Record<string, unknown> | undefined): Href | null {
   switch (data?.type) {
     case 'order':
       return data.role === 'store'
-        ? { pathname: '/merchant/[id]', params: { id: String(data.store_id) } }
+        ? { pathname: '/merchant/[id]', params: { id: String(data.store_id), section: 'orders' } }
         : { pathname: '/orders/[code]', params: { code: String(data.code) } };
     case 'store':
       return '/merchant';
