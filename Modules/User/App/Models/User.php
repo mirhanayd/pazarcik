@@ -21,6 +21,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Jeffgreco13\FilamentBreezy\Traits\TwoFactorAuthenticatable;
@@ -78,6 +79,11 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     public static function normalizeEmail(string $email): string
     {
         return mb_strtolower(trim($email));
+    }
+
+    public static function findByEmail(string $email): ?self
+    {
+        return static::query()->where('email', static::normalizeEmail($email))->first();
     }
 
     public static function registerFrom(array $data): self
@@ -139,6 +145,14 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     public function resetPassword(string $password): void
     {
         $this->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+    }
+
+    public function passwordSetupUrl(): string
+    {
+        return route('password.reset', [
+            'token' => Password::broker()->createToken($this),
+            'email' => $this->getEmail(),
+        ]);
     }
 
     public function ownedListing(int $listingId): Listing

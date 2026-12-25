@@ -16,11 +16,12 @@ class EditStore extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            ...StoreResource::controlPanelActions(),
             Action::make('page')
                 ->label(__('store::messages.view_page'))
                 ->icon('heroicon-o-arrow-top-right-on-square')
                 ->color('gray')
-                ->visible(static fn (Store $record): bool => ! $record->trashed())
+                ->visible(static fn (Store $record): bool => ! $record->trashed() && $record->isApproved())
                 ->url(static fn (Store $record): string => route('stores.show', $record), shouldOpenInNewTab: true),
             ...StoreResource::statusActions(),
         ];

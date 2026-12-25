@@ -91,6 +91,14 @@ a.metric--card:hover {
     flex-direction: column;
 }
 
+.setup__note {
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--line-hairline);
+    background: var(--caution-soft);
+    color: var(--caution);
+    font-size: var(--text-sm);
+}
+
 .setup__step {
     display: flex;
     align-items: center;

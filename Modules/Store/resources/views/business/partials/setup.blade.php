@@ -8,6 +8,9 @@
     @endphp
     <section class="card">
         <div class="card__head"><h2 class="card__title">{{ __('store::messages.setup_title') }}</h2></div>
+        @if(filled($store->getAttribute('review_note')))
+            <p class="setup__note" role="status"><strong>{{ __('store::messages.setup_note') }}</strong> {{ $store->getAttribute('review_note') }}</p>
+        @endif
         <div class="setup">
             @foreach($tasks as $key => [$label, $hint, $url])
                 <a href="{{ $url }}" class="setup__step {{ $steps[$key] ? 'is-done' : '' }}">

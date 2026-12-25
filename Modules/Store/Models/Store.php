@@ -8,6 +8,7 @@ use App\Support\SearchText;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -19,6 +20,7 @@ use Modules\Kktc\Support\KktcLocations;
 use Modules\Listing\Models\Listing;
 use Modules\Site\App\Support\LocalMedia;
 use Modules\Store\Events\StoreStatusChanged;
+use Modules\Store\Notifications\BusinessAccountOpened;
 use Modules\Store\Support\Money;
 use Modules\Store\Support\OpeningHours;
 use Modules\User\App\Models\User;
@@ -72,6 +74,7 @@ class Store extends Model implements HasMedia
         'accepts_card',
         'locale',
         'approved_at',
+        'review_note',
     ];
 
     protected $casts = [
@@ -113,6 +116,11 @@ class Store extends Model implements HasMedia
             ->dontLogEmptyChanges();
     }
 
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     public function sections(): HasMany
     {
         return $this->hasMany(StoreSection::class)->orderBy('position')->orderBy('id');
@@ -141,6 +149,18 @@ class Store extends Model implements HasMedia
     public function scopeOwnedBy(Builder $query, int $userId): Builder
     {
         return $query->where('user_id', $userId);
+    }
+
+    public function scopePending(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_PENDING);
+    }
+
+    public function scopeWithTotals(Builder $query): Builder
+    {
+        return $query
+            ->withCount(['products', 'orders'])
+            ->withSum(['orders as revenue' => static fn (Builder $orders): Builder => $orders->delivered()], 'total');
     }
 
     public function scopeDeliveringTo(Builder $query, int $districtId): Builder
@@ -216,7 +236,7 @@ class Store extends Model implements HasMedia
 
     public static function pendingReviewCount(): int
     {
-        return (int) static::query()->where('status', self::STATUS_PENDING)->count();
+        return (int) static::query()->pending()->count();
     }
 
     public static function isOwner(int $userId): bool
@@ -237,6 +257,25 @@ class Store extends Model implements HasMedia
         ));
     }
 
+    public static function openOnBehalf(array $owner, array $business): self
+    {
+        return DB::transaction(static function () use ($owner, $business): self {
+            $user = User::findByEmail($owner['email']) ?? User::registerFrom([
+                'name' => trim((string) $owner['name']),
+                'email' => User::normalizeEmail($owner['email']),
+                'password' => Str::password(),
+                'phone' => $business['phone'],
+            ]);
+            $store = static::open((int) $user->getKey(), $business)->setRelation('owner', $user);
+
+            if ($user->wasRecentlyCreated) {
+                $user->notify((new BusinessAccountOpened((string) $store->getAttribute('name')))->locale((string) $store->getAttribute('locale')));
+            }
+
+            return $store;
+        });
+    }
+
     public static function open(int $userId, array $business): self
     {
         $place = self::place((int) $business['district_id']);
@@ -255,7 +294,7 @@ class Store extends Model implements HasMedia
             'delivery_district_ids' => [$place['district_id']],
             'opening_hours' => OpeningHours::everyDay('10:00', '22:00')->toArray(),
             'currency' => (string) config('store.currency'),
-            'locale' => app()->getLocale(),
+            'locale' => $business['locale'] ?? app()->getLocale(),
         ])->refresh();
     }
 
@@ -282,7 +321,14 @@ class Store extends Model implements HasMedia
             throw ValidationException::withMessages(['store' => [__('store::messages.setup_incomplete')]]);
         }
 
-        $this->changeStatus(self::STATUS_PENDING);
+        $this->changeStatus(self::STATUS_PENDING, ['review_note' => null]);
+    }
+
+    public function sendBack(string $note): void
+    {
+        if ($this->isPending()) {
+            $this->changeStatus(self::STATUS_DRAFT, ['review_note' => trim($note)]);
+        }
     }
 
     public function updateDetails(array $data): void
@@ -338,6 +384,11 @@ class Store extends Model implements HasMedia
         return $this->getAttribute('status') === self::STATUS_DRAFT;
     }
 
+    public function isPending(): bool
+    {
+        return $this->getAttribute('status') === self::STATUS_PENDING;
+    }
+
     public function wasEverLive(): bool
     {
         return $this->getAttribute('approved_at') !== null;
@@ -346,6 +397,11 @@ class Store extends Model implements HasMedia
     public function isApproved(): bool
     {
         return $this->getAttribute('status') === self::STATUS_APPROVED;
+    }
+
+    public function canBeApproved(): bool
+    {
+        return ! $this->trashed() && ! $this->isApproved() && (! $this->isDraft() || $this->isSetUp());
     }
 
     public function isOwnedBy(?int $userId): bool
@@ -440,7 +496,7 @@ class Store extends Model implements HasMedia
 
     public function approve(): void
     {
-        $this->changeStatus(self::STATUS_APPROVED, ['approved_at' => $this->getAttribute('approved_at') ?? now()]);
+        $this->changeStatus(self::STATUS_APPROVED, ['approved_at' => $this->getAttribute('approved_at') ?? now(), 'review_note' => null]);
     }
 
     public function suspend(): void

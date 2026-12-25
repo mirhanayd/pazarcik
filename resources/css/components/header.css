@@ -1,6 +1,6 @@
 .site-header {
     position: sticky;
-    top: 0;
+    top: var(--impersonate-banner-height, 0px);
     z-index: var(--z-header);
     background: var(--surface-overlay);
     backdrop-filter: saturate(180%) blur(20px);

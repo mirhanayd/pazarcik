@@ -117,7 +117,7 @@
 
 .menu-tools {
     position: sticky;
-    top: var(--header-height);
+    top: calc(var(--impersonate-banner-height, 0px) + var(--header-height));
     z-index: 1;
     display: flex;
     flex-direction: column;

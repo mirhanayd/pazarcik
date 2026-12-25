@@ -14,6 +14,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Modules\Admin\Support\Filament\ResourceTableFilters;
 use Modules\Store\Filament\Admin\Resources\StoreOrderResource\Pages;
@@ -94,6 +95,7 @@ class StoreOrderResource extends Resource
             TextColumn::make('created_at')->label(__('store::messages.placed_at'))->dateTime()->sortable(),
         ])->defaultSort('id', 'desc'), [
             ResourceTableFilters::options('status', array_combine(StoreOrder::statuses(), array_map(self::statusLabel(...), StoreOrder::statuses())), __('store::messages.status')),
+            SelectFilter::make('store')->label(__('store::messages.store'))->relationship('store', 'name')->searchable(),
             ResourceTableFilters::user('user_id', __('store::messages.customer')),
             ResourceTableFilters::dateRange(),
             ResourceTableFilters::numberRange('total', __('store::messages.total')),

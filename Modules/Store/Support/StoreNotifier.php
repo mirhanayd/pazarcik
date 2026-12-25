@@ -37,7 +37,7 @@ final class StoreNotifier
     {
         $store = $event->store;
 
-        if ($store->getAttribute('status') === Store::STATUS_PENDING) {
+        if ($store->isPending()) {
             self::tellAdmins($store);
 
             return;
@@ -47,7 +47,7 @@ final class StoreNotifier
         self::send(
             (int) $store->getAttribute('user_id'),
             __('store::messages.notify_'.$key.'_title', [], (string) $store->getAttribute('locale')),
-            (string) $store->getAttribute('name'),
+            implode(' · ', array_filter([$store->getAttribute('name'), $store->getAttribute('review_note')])),
             route('business.show', $store),
             ['type' => 'store', 'store_id' => (int) $store->getKey()],
         );
