@@ -1,7 +1,7 @@
 {
   "name": "Pazarcık",
   "short_name": "Pazarcık",
-  "description": "KKTC'nin ikinci el al-sat pazarı",
+  "description": "KKTC'de al-sat, yemek siparişi ve market",
   "lang": "tr",
   "start_url": "/?source=pwa",
   "scope": "/",

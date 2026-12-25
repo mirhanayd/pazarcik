@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Modules\Store\Http\Requests\OrderActionRequest;
 use Modules\Store\Models\Store;
 use Modules\Store\Models\StoreOrder;
@@ -34,10 +35,10 @@ class OrderController extends Controller
         return view('store::merchant.history', ['store' => $store, 'orders' => StoreOrder::historyForStore($store)]);
     }
 
-    public function update(OrderActionRequest $request, Store $store, StoreOrder $order): RedirectResponse
+    public function update(OrderActionRequest $request, Store $store, StoreOrder $order): RedirectResponse|Response
     {
         $request->carryOut($order);
 
-        return back();
+        return $request->expectsJson() ? response()->noContent() : back();
     }
 }

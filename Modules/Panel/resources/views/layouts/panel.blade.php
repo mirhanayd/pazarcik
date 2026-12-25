@@ -8,6 +8,8 @@
         ['key' => 'listings', 'label' => __('panel::messages.my_listings'), 'icon' => 'tag', 'url' => route('panel.listings.index'), 'count' => \Modules\Listing\Models\Listing::countForUser($panelUserId)],
         ['key' => 'offers', 'label' => __('offer::messages.offers'), 'icon' => 'sort', 'url' => route('panel.offers.index'), 'count' => \Modules\Offer\Models\Offer::pendingCountForSeller($panelUserId)],
         ['key' => 'inbox', 'label' => __('panel::messages.inbox'), 'icon' => 'mail', 'url' => route('panel.inbox.index'), 'count' => auth()->user()->unreadInboxCount()],
+        ['key' => 'orders', 'label' => __('store::messages.my_orders'), 'icon' => 'bag', 'url' => route('panel.orders.index'), 'count' => \Modules\Store\Models\StoreOrder::openCountForCustomer($panelUserId)],
+        ['key' => 'stores', 'label' => __('store::messages.my_stores'), 'icon' => 'building', 'url' => route('panel.stores.index'), 'count' => \Modules\Store\Models\StoreOrder::waitingCountForOwner($panelUserId)],
         ['key' => 'notifications', 'label' => __('notification::messages.notifications'), 'icon' => 'bell', 'url' => route('panel.notifications.index'), 'count' => \Modules\Notification\Models\UserNotification::unreadCountForUser($panelUserId)],
         ['key' => 'promotions', 'label' => __('promotion::messages.promotions'), 'icon' => 'sparkle', 'url' => route('panel.promotions.index'), 'count' => \Modules\Promotion\Models\PromotionOrder::activeCountForUser($panelUserId)],
         ['key' => 'videos', 'label' => __('panel::messages.videos'), 'icon' => 'video', 'url' => route('panel.videos.index'), 'count' => null],

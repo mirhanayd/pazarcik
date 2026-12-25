@@ -235,7 +235,7 @@ class StoreOrder extends Model
         });
     }
 
-    public function review(int $rating, ?string $text): void
+    public function addReview(int $rating, ?string $text): void
     {
         $changes = ['rating' => $rating, 'review' => filled($text) ? trim((string) $text) : null, 'reviewed_at' => now()];
         $saved = static::query()
@@ -314,11 +314,16 @@ class StoreOrder extends Model
         return $this->getAttribute('created_at')->copy()->addMinutes((int) config('store.accept_minutes'));
     }
 
-    public function cancellationLabel(): string
+    public function cancellationLabel(?int $viewerId): string
     {
         $reason = (string) $this->getAttribute('cancel_reason');
+        $actor = (string) $this->getAttribute('cancelled_by');
 
-        return $reason !== '' ? $reason : __('store::messages.cancelled_by_'.$this->getAttribute('cancelled_by'));
+        return match (true) {
+            $reason !== '' => $reason,
+            $actor === self::ACTOR_CUSTOMER && $viewerId !== null && $this->isPlacedBy($viewerId) => __('store::messages.cancelled_by_you'),
+            default => __('store::messages.cancelled_by_'.$actor),
+        };
     }
 
     public function timeline(): array

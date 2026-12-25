@@ -7,6 +7,7 @@ namespace Tests\Concerns;
 use Illuminate\Support\Str;
 use Modules\Location\Models\District;
 use Modules\Store\Models\Store;
+use Modules\Store\Models\StoreOrder;
 use Modules\Store\Models\StoreProduct;
 use Modules\Store\Support\Basket;
 use Modules\Store\Support\OpeningHours;
@@ -16,7 +17,7 @@ trait CreatesStores
 {
     protected function village(string $name = 'Alsancak'): int
     {
-        return (int) District::query()->where('name', $name)->value('id');
+        return (int) District::query()->where('name', $name)->firstOrFail()->getKey();
     }
 
     protected function storeDetails(array $changes = []): array
@@ -72,5 +73,12 @@ trait CreatesStores
             'request_key' => (string) Str::uuid(),
             ...$changes,
         ];
+    }
+
+    protected function placeOrder(Store $store, ?User $customer = null, array $changes = []): StoreOrder
+    {
+        $lines = [$this->line($store->products()->first() ?? $this->product($store))];
+
+        return StoreOrder::place($store, (int) ($customer ?? User::factory()->create())->getKey(), $this->delivery($store, $lines, $changes), $lines);
     }
 }

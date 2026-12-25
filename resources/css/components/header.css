@@ -11,8 +11,9 @@
 .site-header__bar {
     display: grid;
     grid-template-columns: auto 1fr auto;
+    grid-template-rows: var(--header-height);
     align-items: center;
-    gap: var(--space-3);
+    column-gap: var(--space-3);
     min-height: var(--header-height);
 }
 
@@ -105,6 +106,57 @@
 
 .site-search__submit {
     display: none;
+}
+
+.service-switch {
+    display: none;
+    grid-column: 1 / -1;
+    order: 1;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    margin-bottom: var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--ink-50);
+}
+
+.service-switch--top {
+    display: flex;
+}
+
+.service-switch__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    flex: 1 1 0;
+    min-height: 36px;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--ink-600);
+    white-space: nowrap;
+}
+
+.service-switch__item:hover {
+    color: var(--ink-900);
+}
+
+.service-switch__item.is-active {
+    background: var(--surface-raised);
+    color: var(--ink-900);
+    box-shadow: var(--shadow-sm);
+}
+
+.service-switch__item svg {
+    width: 17px;
+    height: 17px;
+}
+
+@media (prefers-color-scheme: dark) {
+    .service-switch__item.is-active {
+        background: var(--ink-200);
+    }
 }
 
 .site-header__actions {
@@ -368,8 +420,21 @@
 
 @media (min-width: 64rem) {
     .site-header__bar {
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        grid-template-rows: auto;
         gap: var(--space-6);
+    }
+
+    .service-switch {
+        display: flex;
+        grid-column: auto;
+        order: 0;
+        margin-bottom: 0;
+    }
+
+    .service-switch__item {
+        flex: 0 0 auto;
+        padding-inline: var(--space-4);
     }
 
     .site-header__desktop-only {
@@ -386,5 +451,12 @@
 
     .site-search__input {
         min-height: 44px;
+    }
+}
+
+@media (min-width: 64rem) and (max-width: 79.999rem) {
+    .service-switch__item svg,
+    .site-header__wide-only {
+        display: none;
     }
 }

@@ -48,7 +48,7 @@ class OrderResource extends JsonResource
             'timeline' => array_map(static fn (array $step): array => [...$step, 'at' => $step['at']?->toIso8601String()], $this->timeline()),
             'expected_at' => $this->expectedAt()?->toIso8601String(),
             'answer_due_at' => $this->isPending() ? $this->answerDueAt()->toIso8601String() : null,
-            'cancellation' => $this->isCancelled() ? $this->cancellationLabel() : null,
+            'cancellation' => $this->isCancelled() ? $this->cancellationLabel((int) $request->user()?->getAuthIdentifier()) : null,
             'is_open' => $this->isOpen(),
             'can_cancel' => $this->isPending(),
             'can_review' => $this->canBeReviewed(),

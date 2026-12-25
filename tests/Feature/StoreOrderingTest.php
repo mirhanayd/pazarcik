@@ -24,6 +24,7 @@ use Modules\Store\Models\StoreProduct;
 use Modules\Store\Models\StoreSection;
 use Modules\Store\Support\Basket;
 use Modules\Store\Support\Money;
+use Modules\Store\Support\OpeningHours;
 use Modules\User\App\Models\Profile;
 use Modules\User\App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -172,7 +173,7 @@ class StoreOrderingTest extends TestCase
             'closed' => [static fn (self $test, Store $store): array => tap([], static fn () => $test->travelTo(Carbon::parse('2026-12-23 23:00', config('app.timezone')))), 'store_not_open'],
             'paused' => [static fn (self $test, Store $store): array => tap([], static fn () => $store->setAcceptingOrders(false)), 'store_not_open'],
             'suspended' => [static fn (self $test, Store $store): array => tap([], static fn () => $store->suspend()), 'store_not_open'],
-            'outside the delivery area' => [static fn (self $test): array => ['district_id' => $test->village('Karpaz')], 'no_delivery_there'],
+            'outside the delivery area' => [static fn (self $test): array => ['district_id' => $test->village('Dipkarpaz')], 'no_delivery_there'],
             'unsupported payment' => [static fn (): array => ['payment_method' => 'card'], 'payment_not_accepted'],
             'outdated total' => [static fn (): array => ['total' => 100], 'total_changed'],
             'sold out' => [static fn (self $test, Store $store, StoreProduct $product): array => tap([], static fn () => $product->setAvailable(false)), 'cart_changed'],
@@ -280,6 +281,20 @@ class StoreOrderingTest extends TestCase
     }
 
     #[Test]
+    public function a_cancellation_is_worded_for_the_reader(): void
+    {
+        $customer = User::factory()->create();
+        $owner = User::factory()->create();
+        $order = $this->placedOrder($customer, $owner);
+        $order->cancel(StoreOrder::ACTOR_CUSTOMER);
+
+        $this->actingAs($customer)->get(route('panel.orders.show', $order))->assertSee('Siparişi siz iptal ettiniz.');
+        $this->actingAs($owner)->get(route('panel.stores.orders.history', $order->store))
+            ->assertSee('Müşteri siparişi iptal etti.')
+            ->assertDontSee('Siparişi siz iptal ettiniz.');
+    }
+
+    #[Test]
     public function opening_hours_agree_between_the_list_and_the_store_page(): void
     {
         $store = $this->openStore(changes: ['opening_hours' => [
@@ -298,13 +313,15 @@ class StoreOrderingTest extends TestCase
             $opened += (int) $store->isOpen();
         }
 
-        $this->assertSame(2 * (int) (8.5 + 24 + 8 + 15 + 12), $opened - 1);
+        $this->assertSame(135, $opened);
         $this->travelTo(Carbon::parse('2026-12-26 01:30', config('app.timezone')));
         $this->assertSame('Açık · kapanış 02:00', $store->availabilityLabel());
         $this->travelTo(Carbon::parse('2026-12-28 18:00', config('app.timezone')));
         $this->assertSame('Kapalı · açılış Çarşamba 00:00', $store->availabilityLabel());
         $this->travelTo(Carbon::parse('2026-12-28 08:00', config('app.timezone')));
         $this->assertSame('Kapalı · açılış 09:00', $store->availabilityLabel());
+        $store->forceFill(['opening_hours' => OpeningHours::everyDay('00:00', '00:00')->toArray()])->save();
+        $this->assertSame('Açık', $store->availabilityLabel());
     }
 
     #[Test]
@@ -436,10 +453,9 @@ class StoreOrderingTest extends TestCase
 
     private function placedOrder(?User $customer = null, ?User $owner = null): StoreOrder
     {
-        $store = $owner !== null && ($existing = Store::query()->ownedBy((int) $owner->getKey())->first()) !== null ? $existing : $this->openStore($owner);
-        $lines = [$this->line($this->product($store))];
+        $existing = $owner !== null ? Store::query()->ownedBy((int) $owner->getKey())->first() : null;
 
-        return StoreOrder::place($store, (int) ($customer ?? User::factory()->create())->getKey(), $this->delivery($store, $lines), $lines);
+        return $this->placeOrder($existing ?? $this->openStore($owner), $customer);
     }
 
     private function assertRefused(array $details, Store $store, array $lines, string $message, ?User $customer = null): void

@@ -86,6 +86,10 @@ table {
     width: 100%;
 }
 
+legend {
+    padding: 0;
+}
+
 fieldset {
     border: 0;
     padding: 0;

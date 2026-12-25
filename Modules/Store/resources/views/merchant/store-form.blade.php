@@ -76,9 +76,7 @@
             <div class="field">
                 <span class="field__label">{{ __('store::messages.cover') }}</span>
                 <div class="upload">
-                    <div id="store-cover-preview" class="upload__grid">
-                        @if($cover)<figure class="upload__preview"><img src="{{ $cover }}" alt=""></figure>@endif
-                    </div>
+                    <div id="store-cover-preview" class="upload__grid">@if($cover)<figure class="upload__preview"><img src="{{ $cover }}" alt=""></figure>@endif</div>
                     <input type="file" name="cover" accept="image/*" class="input" aria-label="{{ __('store::messages.cover') }}" data-image-input data-image-preview="store-cover-preview">
                 </div>
                 @error('cover')<p class="field__error">{{ $message }}</p>@enderror

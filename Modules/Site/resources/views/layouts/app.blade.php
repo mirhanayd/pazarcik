@@ -23,6 +23,17 @@
     ];
     $chromeless = trim((string) $__env->yieldContent('chromeless')) === '1';
     $sellRoute = $isAuthenticated ? route('panel.listings.create') : route('login');
+    $activeService = trim((string) $__env->yieldContent('service'))
+        ?: (request()->routeIs('home', 'listings.*', 'categories.*', 'sellers.*', 'favorites.*', 'promotions.*') ? 'listing' : '');
+    $isDelivery = in_array($activeService, ['restaurant', 'market'], true);
+    $services = [
+        'listing' => ['label' => __('site::messages.marketplace'), 'icon' => 'tag', 'url' => route('home')],
+        'restaurant' => ['label' => __('store::messages.title_restaurant'), 'icon' => 'utensils', 'url' => route('stores.restaurants')],
+        'market' => ['label' => __('store::messages.title_market'), 'icon' => 'basket', 'url' => route('stores.markets')],
+    ];
+    $searchField = $isDelivery ? 'q' : 'search';
+    $searchPlaceholder = $isDelivery ? __('store::messages.search_'.$activeService) : __('site::messages.search_placeholder');
+    $cartCount = max(0, (int) ($cartCount ?? 0));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
@@ -80,15 +91,24 @@
                 </a>
             </div>
 
-            <form action="{{ route('listings.index') }}" method="GET" class="site-search" role="search" data-search-form>
+            <nav class="service-switch {{ request()->routeIs('home', 'listings.index', 'categories.index', 'stores.restaurants', 'stores.markets') ? 'service-switch--top' : '' }}" aria-label="{{ $siteName }}">
+                @foreach($services as $key => $service)
+                    <a href="{{ $service['url'] }}" class="service-switch__item {{ $activeService === $key ? 'is-active' : '' }}" @if($activeService === $key) aria-current="true" @endif>
+                        <x-ui.icon :name="$service['icon']"/>
+                        <span>{{ $service['label'] }}</span>
+                    </a>
+                @endforeach
+            </nav>
+
+            <form action="{{ $isDelivery ? $services[$activeService]['url'] : route('listings.index') }}" method="GET" class="site-search" role="search" data-search-form>
                 <x-ui.icon name="search" class="site-search__icon"/>
                 <label class="visually-hidden" for="site-search-input">{{ __('site::messages.search') }}</label>
                 <input
                     id="site-search-input"
                     type="search"
-                    name="search"
-                    value="{{ request('search') }}"
-                    placeholder="{{ __('site::messages.search_placeholder') }}"
+                    name="{{ $searchField }}"
+                    value="{{ request($searchField) }}"
+                    placeholder="{{ $searchPlaceholder }}"
                     class="site-search__input"
                     data-search-input
                     autocomplete="off"
@@ -100,7 +120,8 @@
             </form>
 
             <div class="site-header__actions" data-disclosure-group>
-                <details class="menu site-header__desktop-only" data-disclosure>
+                @unless($isDelivery)
+                <details class="menu site-header__desktop-only site-header__wide-only" data-disclosure>
                     <summary class="location-trigger">
                         <x-ui.icon name="map-pin"/>
                         <span>{{ $activeCity['name'] ?? __('site::messages.all_locations') }}</span>
@@ -116,6 +137,14 @@
                         @endforeach
                     </div>
                 </details>
+                @endunless
+
+                @if($isDelivery || $cartCount > 0)
+                    <a href="{{ route('cart.index') }}" class="icon-button" aria-label="{{ __('store::messages.cart') }}">
+                        <x-ui.icon name="bag"/>
+                        <span class="icon-button__badge {{ $cartCount > 0 ? '' : 'is-hidden' }}" data-cart-badge>{{ $badge($cartCount) }}</span>
+                    </a>
+                @endif
 
                 @auth
                     <a href="{{ route('favorites.index') }}" class="icon-button site-header__desktop-only" aria-label="{{ __('site::messages.favorites') }}">
@@ -126,7 +155,7 @@
                         <x-ui.icon name="bell"/>
                         @if($notificationCount > 0)<span class="icon-button__badge">{{ $badge($notificationCount) }}</span>@endif
                     </a>
-                    <a href="{{ route('panel.inbox.index') }}" class="icon-button" aria-label="{{ __('site::messages.inbox') }}">
+                    <a href="{{ route('panel.inbox.index') }}" class="icon-button {{ $isDelivery ? 'site-header__desktop-only' : '' }}" aria-label="{{ __('site::messages.inbox') }}">
                         <x-ui.icon name="mail"/>
                         <span class="icon-button__badge {{ $messageCount > 0 ? '' : 'is-hidden' }}" data-inbox-badge="{{ $messageCount }}">{{ $badge($messageCount) }}</span>
                     </a>
@@ -138,6 +167,8 @@
                             <a href="{{ route('panel.index') }}" class="menu__item">{{ __('site::messages.dashboard') }}</a>
                             <a href="{{ route('panel.listings.index') }}" class="menu__item">{{ __('site::messages.my_listings') }}</a>
                             <a href="{{ route('panel.offers.index') }}" class="menu__item">{{ __('offer::messages.offers') }}</a>
+                            <a href="{{ route('panel.orders.index') }}" class="menu__item">{{ __('store::messages.my_orders') }}</a>
+                            <a href="{{ route('panel.stores.index') }}" class="menu__item">{{ __('store::messages.my_stores') }}</a>
                             <a href="{{ route('panel.promotions.index') }}" class="menu__item">{{ __('promotion::messages.promotions') }}</a>
                             <a href="{{ route('panel.profile.edit') }}" class="menu__item">{{ __('site::messages.my_profile') }}</a>
                             <div class="menu__separator"></div>
@@ -153,14 +184,17 @@
                     </a>
                 @endauth
 
-                <a href="{{ $sellRoute }}" class="button button--primary button--small">
-                    <x-ui.icon name="plus"/>
-                    <span>{{ __('site::messages.sell') }}</span>
-                </a>
+                @unless($isDelivery)
+                    <a href="{{ $sellRoute }}" class="button button--primary button--small">
+                        <x-ui.icon name="plus"/>
+                        <span>{{ __('site::messages.sell') }}</span>
+                    </a>
+                @endunless
             </div>
         </div>
     </div>
 
+    @unless($isDelivery)
     <nav class="category-bar" aria-label="{{ __('site::messages.categories') }}">
         <div class="shell shell--wide">
             <div class="category-bar__track">
@@ -177,6 +211,7 @@
             </div>
         </div>
     </nav>
+    @endunless
 </header>
 
 <div class="drawer" id="site-navigation" data-nav-drawer aria-hidden="true">
@@ -200,6 +235,8 @@
                     <a href="{{ route('home') }}" class="nav-list__item"><span>{{ __('site::messages.home') }}</span><x-ui.icon name="chevron-right"/></a>
                     <a href="{{ route('listings.index') }}" class="nav-list__item"><span>{{ __('site::messages.all_listings') }}</span><x-ui.icon name="chevron-right"/></a>
                     <a href="{{ route('categories.index') }}" class="nav-list__item"><span>{{ __('site::messages.categories') }}</span><x-ui.icon name="chevron-right"/></a>
+                    <a href="{{ route('stores.restaurants') }}" class="nav-list__item"><span>{{ __('store::messages.title_restaurant') }}</span><x-ui.icon name="chevron-right"/></a>
+                    <a href="{{ route('stores.markets') }}" class="nav-list__item"><span>{{ __('store::messages.title_market') }}</span><x-ui.icon name="chevron-right"/></a>
                     <a href="{{ route('promotions.plans') }}" class="nav-list__item"><span>{{ __('promotion::messages.plans') }}</span><x-ui.icon name="chevron-right"/></a>
                 </div>
             </div>
@@ -211,6 +248,8 @@
                         <a href="{{ route('panel.index') }}" class="nav-list__item"><span>{{ __('site::messages.dashboard') }}</span><x-ui.icon name="chevron-right"/></a>
                         <a href="{{ route('panel.listings.index') }}" class="nav-list__item"><span>{{ __('site::messages.my_listings') }}</span><x-ui.icon name="chevron-right"/></a>
                         <a href="{{ route('panel.offers.index') }}" class="nav-list__item"><span>{{ __('offer::messages.offers') }}</span><x-ui.icon name="chevron-right"/></a>
+                        <a href="{{ route('panel.orders.index') }}" class="nav-list__item"><span>{{ __('store::messages.my_orders') }}</span><x-ui.icon name="chevron-right"/></a>
+                        <a href="{{ route('panel.stores.index') }}" class="nav-list__item"><span>{{ __('store::messages.my_stores') }}</span><x-ui.icon name="chevron-right"/></a>
                         <a href="{{ route('favorites.index') }}" class="nav-list__item"><span>{{ __('site::messages.favorites') }}</span><x-ui.icon name="chevron-right"/></a>
                         <a href="{{ route('panel.notifications.index') }}" class="nav-list__item"><span>{{ __('notification::messages.notifications') }}</span><x-ui.icon name="chevron-right"/></a>
                         <a href="{{ route('panel.profile.edit') }}" class="nav-list__item"><span>{{ __('site::messages.my_profile') }}</span><x-ui.icon name="chevron-right"/></a>
@@ -273,6 +312,8 @@
                 <p class="site-footer__heading">{{ __('site::messages.browse') }}</p>
                 <a href="{{ route('listings.index') }}" class="site-footer__link">{{ __('site::messages.all_listings') }}</a>
                 <a href="{{ route('categories.index') }}" class="site-footer__link">{{ __('site::messages.categories') }}</a>
+                <a href="{{ route('stores.restaurants') }}" class="site-footer__link">{{ __('store::messages.title_restaurant') }}</a>
+                <a href="{{ route('stores.markets') }}" class="site-footer__link">{{ __('store::messages.title_market') }}</a>
                 <a href="{{ route('promotions.plans') }}" class="site-footer__link">{{ __('promotion::messages.plans') }}</a>
                 @foreach($helpPages as $helpPage)
                     <a href="{{ route('pages.show', $helpPage->getAttribute('slug')) }}" class="site-footer__link">{{ $helpPage->getAttribute('title') }}</a>
@@ -298,6 +339,7 @@
                     <a href="{{ route('login') }}" class="site-footer__link">{{ __('site::messages.login') }}</a>
                     <a href="{{ route('register') }}" class="site-footer__link">{{ __('site::messages.register') }}</a>
                 @endauth
+                <a href="{{ route('panel.stores.create') }}" class="site-footer__link">{{ __('store::messages.join') }}</a>
             </div>
         </div>
 

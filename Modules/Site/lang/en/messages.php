@@ -31,6 +31,7 @@ return [
     'start_free' => 'Start free',
     'post_listing_cta' => 'Post listing',
     'sell' => 'Sell',
+    'marketplace' => 'Buy & Sell',
     'tagline' => 'Buy and sell everything in your area.',
     'clear' => 'Clear',
     'close' => 'Close',

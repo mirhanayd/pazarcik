@@ -22,6 +22,7 @@ use Modules\Promotion\Database\Seeders\PromotionOrderSeeder;
 use Modules\Promotion\Database\Seeders\PromotionPlanSeeder;
 use Modules\Report\Database\Seeders\ReportSeeder;
 use Modules\Review\Database\Seeders\ReviewSeeder;
+use Modules\Store\Database\Seeders\StoreDemoSeeder;
 use Modules\User\Database\Seeders\AuthUserSeeder;
 use Modules\Video\Database\Seeders\VideoDemoSeeder;
 
@@ -54,6 +55,7 @@ class DatabaseSeeder extends Seeder
             ReportSeeder::class,
             NotificationSeeder::class,
             KktcDatabaseSeeder::class,
+            StoreDemoSeeder::class,
         ]);
     }
 }

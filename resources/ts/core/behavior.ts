@@ -5,6 +5,7 @@ export interface Behavior<T extends HTMLElement = HTMLElement> {
 }
 
 const mounted = new WeakMap<HTMLElement, Set<string>>();
+let registered: readonly Behavior<never>[] = [];
 
 function isMounted(element: HTMLElement, name: string): boolean {
     return mounted.get(element)?.has(name) ?? false;
@@ -20,8 +21,13 @@ export function defineBehavior<T extends HTMLElement>(behavior: Behavior<T>): Be
     return behavior;
 }
 
-export function startBehaviors(behaviors: readonly Behavior<never>[], scope: ParentNode = document): void {
-    for (const behavior of behaviors) {
+export function startBehaviors(behaviors: readonly Behavior<never>[]): void {
+    registered = behaviors;
+    mountBehaviors(document);
+}
+
+export function mountBehaviors(scope: ParentNode): void {
+    for (const behavior of registered) {
         const elements = Array.from(scope.querySelectorAll(behavior.selector)).filter(
             (element): element is HTMLElement => element instanceof HTMLElement,
         );

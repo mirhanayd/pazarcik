@@ -8,6 +8,7 @@ use Illuminate\View\View;
 use Modules\Category\Models\Category;
 use Modules\Kktc\Support\KktcLocations;
 use Modules\Page\Models\Page;
+use Modules\Store\Support\Cart;
 use Modules\User\App\Models\User;
 use Throwable;
 
@@ -21,6 +22,7 @@ final class SiteLayoutComposer
             'headerNavCategories' => $this->safely(static fn (): array => Category::headerNavigationItems(), []),
             'headerCities' => $this->safely(static fn (): array => KktcLocations::cities(), []),
             'headerAccountMeta' => $this->accountMeta(),
+            'cartCount' => $this->safely(static fn (): int => app(Cart::class)->count(), 0),
             'realtime' => $this->realtimeSettings(),
             'helpPages' => $pages[Page::PLACEMENT_HELP] ?? collect(),
             'footerPages' => $pages[Page::PLACEMENT_FOOTER] ?? collect(),

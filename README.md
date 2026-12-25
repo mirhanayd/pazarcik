@@ -1,16 +1,19 @@
 # Pazarcık
 
-KKTC'nin ikinci el al-sat platformu. Lefke Avrupa Üniversitesi'nden başlayıp KKTC'nin 6 ilçesine yayılması hedefleniyor.
+KKTC için al-sat, yemek siparişi ve market, tek uygulamada. Lefke Avrupa Üniversitesi'nden başlayıp KKTC'nin 6 ilçesine
+yayılması hedefleniyor.
 Bu repo, açık kaynak [OpenClassify](https://github.com/openclassify/openclassify) (MIT) projesinin bir fork'u.
-Pazarcık'a özel her şey `Modules/Kktc` modülünde ve `mobile/` klasöründe; OpenClassify çekirdeğine olabildiğince az dokunuluyor.
+Pazarcık'a özel her şey `Modules/Kktc` ve `Modules/Store` modüllerinde ve `mobile/` klasöründe; OpenClassify çekirdeğine
+olabildiğince az dokunuluyor.
 
 | Parça | Yer |
 | --- | --- |
 | KKTC konumları (ilçe → köy → mahalle), kategoriler, seeder'lar | `Modules/Kktc/Data`, `Modules/Kktc/Database` |
 | Mobil REST API (`/api/v1`, Sanctum) | `Modules/Kktc/routes/api.php`, `Modules/Kktc/Http` |
 | AI ilan asistanı (fotoğraftan taslak, fiyat aralığı, moderasyon) | `Modules/Kktc/Support/ListingAssistant.php` |
+| Yemek ve market: işletmeler, menü, sepet, sipariş akışı, API | `Modules/Store` |
 | Mobil uygulama (Expo, Android APK / iOS) | `mobile/` |
-| Testler | `tests/Feature/KktcApiTest.php` |
+| Testler | `tests/Feature` |
 
 ## Marka
 
@@ -24,13 +27,27 @@ Bakır, Lefke'nin maden geçmişine gönderme. Geri kalan her şey OpenClassify'
 yalnızca ana eylemlerde (Mesaj gönder, Yayınla, Kabul et), seçili sekmede ve okunmamış rozetlerinde kullanılıyor.
 Web: `resources/css/base/tokens.css`. Mobil: `mobile/src/lib/theme.ts`. Simgeler geçici "p" monogramı.
 
+## Yemek ve market
+
+Restoran ve market aynı `Store` modelini kullanır, tür alanı (`restaurant`, `market`) ayırır.
+
+1. İşletme sahibi panelden başvurur, bölüm ve ürünlerini ekler. Yönetici `/admin/stores` sayfasında yayına alır.
+2. Müşteri teslimat yerini seçer, sepetini doldurur ve siparişi gönderir. Ödeme kapıda nakit ya da kartla yapılır.
+3. Sipariş satıcının ekranına anında düşer: onay, yola çıktı, teslim edildi. Onay süresi 15 dakikadır
+   (`STORE_ACCEPT_MINUTES`), süre dolarsa zamanlayıcı siparişi iptal eder.
+4. Teslimden sonra müşteri puan ve yorum bırakır. Yönetici `/admin/store-orders` sayfasından siparişi iptal edebilir
+   ya da yorumu kaldırabilir.
+
+Fiyat, stok, en düşük tutar ve teslimat bölgesi her zaman sunucuda hesaplanır. Çalışma saatleri `Asia/Famagusta` saat
+dilimine göredir. Kategoriler ve sınırlar `Modules/Store/config/store.php` dosyasındadır.
+
 ## Yerelde çalıştırma
 
 ```bash
 cp .env.example .env
 composer install && php artisan key:generate
 php artisan migrate && php artisan migrate --path=database/settings
-php artisan db:seed            # OpenClassify demo verisi + KKTC konumları ve kategoriler
+php artisan db:seed            # OpenClassify demo verisi, KKTC konumları ve kategoriler, örnek restoran ve market
 composer dev                   # web, kuyruk, Reverb, Vite
 vendor/bin/phpunit             # API testleri (openclassify_test veritabanı gerekir)
 ```
@@ -104,6 +121,7 @@ Conventions enforced across the codebase:
 | `User` | Auth, profiles, public seller storefronts |
 | `Panel` | Subscriber dashboard and listing wizard |
 | `Conversation` | Buyer/seller inbox with realtime messages |
+| `Store` | Restaurants, markets, menus, carts and delivery orders |
 | `Favorite` | Saved listings, sellers and searches |
 | `Offer` | Price offers and negotiation |
 | `Review` | Seller ratings and reviews |
@@ -255,8 +273,8 @@ composer run dev
 
 Channel strategy:
 
-- private channel: `users.{id}.inbox`
-- events: `InboxMessageCreated`, `ConversationReadUpdated`
+- private channel: `users.{id}.inbox`, events: `InboxMessageCreated`, `ConversationReadUpdated`
+- private channel: `users.{id}.orders`, event: `order.updated`
 
 ## Code Checks and Build
 
@@ -271,12 +289,14 @@ vendor/bin/pint
 
 ```bash
 php artisan migrate --force
-php artisan db:seed --force
+php artisan db:seed --class="Modules\Kktc\Database\Seeders\KktcProductionSeeder" --force
 php artisan storage:link
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 ```
+
+Never run a plain `db:seed` in production: it creates demo accounts with public passwords.
 
 ## Contributors
 

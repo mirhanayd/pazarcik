@@ -97,6 +97,19 @@ final class OpeningHours
         return null;
     }
 
+    public function staysOpenAfterClosing(CarbonInterface $moment): bool
+    {
+        $closesAt = $this->closesAt($moment);
+
+        if ($closesAt === null) {
+            return false;
+        }
+
+        $closing = $moment->copy()->setTimeFromTimeString($closesAt);
+
+        return $this->isOpenAt($closing <= $moment ? $closing->addDay() : $closing);
+    }
+
     public function opensAt(CarbonInterface $moment): ?array
     {
         for ($offset = 0; $offset <= 7; $offset++) {

@@ -11,6 +11,7 @@
     <source>
         <include>
             <directory>Modules/Kktc</directory>
+            <directory>Modules/Store</directory>
         </include>
     </source>
     <php>

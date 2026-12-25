@@ -1,5 +1,5 @@
 import { defineBehavior } from '../core/behavior';
-import { attribute, query, queryAll, setHidden, setText, toggleClass } from '../core/dom';
+import { attribute, numericAttribute, onWindow, query, queryAll, setHidden, setText, toggleClass } from '../core/dom';
 import { get } from '../core/http';
 import { isLocationOptionList } from '../core/types';
 
@@ -142,6 +142,125 @@ export const confirmAction = defineBehavior<HTMLFormElement>({
         form.addEventListener('submit', (event) => {
             if (!window.confirm(message)) {
                 event.preventDefault();
+            }
+        });
+    },
+});
+
+export const submitOnce = defineBehavior<HTMLFormElement>({
+    name: 'submit-once',
+    selector: '[data-submit-once]',
+    mount(form) {
+        const setBusy = (busy: boolean): void => {
+            for (const element of Array.from(form.elements)) {
+                if (element instanceof HTMLButtonElement && element.type === 'submit') {
+                    element.disabled = busy;
+                }
+            }
+        };
+
+        form.addEventListener('submit', (event) => {
+            window.setTimeout(() => {
+                setBusy(!event.defaultPrevented);
+            });
+        });
+
+        onWindow('pageshow', (event) => {
+            if (event.persisted) {
+                setBusy(false);
+            }
+        });
+    },
+});
+
+export const choiceGroup = defineBehavior<HTMLElement>({
+    name: 'choice-group',
+    selector: '[data-choice-group]',
+    mount(group) {
+        const choices = queryAll<HTMLInputElement>('input[type="checkbox"]', HTMLInputElement, group);
+        const minimum = numericAttribute(group, 'data-choice-min') ?? 0;
+        const maximum = numericAttribute(group, 'data-choice-max') ?? choices.length;
+        const message = attribute(group, 'data-choice-message') ?? '';
+
+        const sync = (): void => {
+            const chosen = choices.filter((choice) => choice.checked).length;
+            choices[0]?.setCustomValidity(chosen < minimum ? message : '');
+
+            for (const choice of choices) {
+                choice.disabled = maximum > 1 && !choice.checked && chosen >= maximum;
+            }
+        };
+
+        sync();
+        group.addEventListener('change', (event) => {
+            if (maximum === 1) {
+                for (const choice of choices) {
+                    choice.checked = choice.checked && choice === event.target;
+                }
+            }
+
+            sync();
+        });
+        choices[0]?.form?.addEventListener('reset', () => {
+            window.setTimeout(sync);
+        });
+    },
+});
+
+export const checkAllGroup = defineBehavior<HTMLElement>({
+    name: 'check-all-group',
+    selector: '[data-check-all-group]',
+    mount(group) {
+        const master = query<HTMLInputElement>('[data-check-all]', HTMLInputElement, group);
+        const counter = query<HTMLElement>('[data-check-count]', HTMLElement, group);
+        const boxes = queryAll<HTMLInputElement>('input[type="checkbox"]:not([data-check-all])', HTMLInputElement, group);
+
+        if (master === null || boxes.length === 0) {
+            return;
+        }
+
+        const sync = (): void => {
+            const checked = boxes.filter((box) => box.checked).length;
+            master.checked = checked === boxes.length;
+            master.indeterminate = checked > 0 && checked < boxes.length;
+
+            if (counter !== null) {
+                setText(counter, `${String(checked)} / ${String(boxes.length)}`);
+            }
+        };
+
+        sync();
+        group.addEventListener('change', (event) => {
+            if (event.target === master) {
+                for (const box of boxes) {
+                    box.checked = master.checked;
+                }
+            }
+
+            sync();
+        });
+    },
+});
+
+export const dialogOpener = defineBehavior<HTMLButtonElement>({
+    name: 'dialog-opener',
+    selector: '[data-dialog-open]',
+    mount(opener) {
+        const dialog = document.getElementById(attribute(opener, 'data-dialog-open') ?? '');
+
+        if (!(dialog instanceof HTMLDialogElement)) {
+            return;
+        }
+
+        opener.addEventListener('click', () => {
+            dialog.showModal();
+        });
+
+        dialog.addEventListener('click', (event) => {
+            const isCloser = event.target instanceof Element && event.target.closest('[data-dialog-close]') !== null;
+
+            if (event.target === dialog || isCloser) {
+                dialog.close();
             }
         });
     },

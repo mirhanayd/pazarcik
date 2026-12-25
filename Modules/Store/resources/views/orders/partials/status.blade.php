@@ -10,7 +10,7 @@
             @if($order->isPending())
                 {{ __('store::messages.waiting_for_store', ['time' => $order->answerDueAt()->format('H:i')]) }}
             @elseif($order->isCancelled())
-                {{ $order->cancellationLabel() }}
+                {{ $order->cancellationLabel(auth()->id()) }}
             @elseif($order->isOpen() && $expectedAt)
                 {{ __('store::messages.expected_around', ['time' => $expectedAt->format('H:i')]) }}
             @else

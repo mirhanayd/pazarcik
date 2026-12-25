@@ -80,9 +80,7 @@
             <div class="field">
                 <span class="field__label">{{ __('store::messages.photo') }}</span>
                 <div class="upload">
-                    <div id="product-photo-preview" class="upload__grid">
-                        @if($photo)<figure class="upload__preview"><img src="{{ $photo }}" alt=""></figure>@endif
-                    </div>
+                    <div id="product-photo-preview" class="upload__grid">@if($photo)<figure class="upload__preview"><img src="{{ $photo }}" alt=""></figure>@endif</div>
                     <input type="file" name="photo" accept="image/*" class="input" aria-label="{{ __('store::messages.photo') }}" data-image-input data-image-preview="product-photo-preview">
                     @if($photo)
                         <label class="checkbox"><input type="checkbox" name="remove_photo" value="1"><span>{{ __('store::messages.remove_photo') }}</span></label>

@@ -1,4 +1,5 @@
 import { failure, success, toError, type Result } from './result';
+import { isRecord } from './types';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -37,6 +38,12 @@ function buildBody(body: HttpRequest['body']): { payload: BodyInit | null; conte
     return { payload: JSON.stringify(body), contentType: 'application/json' };
 }
 
+async function readMessage(response: Response): Promise<string> {
+    const body: unknown = await response.json().catch(() => null);
+
+    return isRecord(body) && typeof body['message'] === 'string' ? body['message'] : response.statusText;
+}
+
 export async function request<T>(options: HttpRequest): Promise<Result<T, HttpError>> {
     const method = options.method ?? 'GET';
     const { payload, contentType } = buildBody(options.body);
@@ -68,7 +75,7 @@ export async function request<T>(options: HttpRequest): Promise<Result<T, HttpEr
         const response = await fetch(options.url, init);
 
         if (!response.ok) {
-            return failure(new HttpError(response.statusText, response.status));
+            return failure(new HttpError(await readMessage(response), response.status));
         }
 
         if (response.status === 204) {

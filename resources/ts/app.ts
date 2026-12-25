@@ -1,13 +1,26 @@
 import '../css/app.css';
 
 import { startBehaviors, type Behavior } from './core/behavior';
-import { characterCounter, confirmAction, dependentSelect, imagePreview, ratingInput, revealPanel } from './modules/forms';
+import {
+    characterCounter,
+    checkAllGroup,
+    choiceGroup,
+    confirmAction,
+    dependentSelect,
+    dialogOpener,
+    imagePreview,
+    ratingInput,
+    revealPanel,
+    submitOnce,
+} from './modules/forms';
 import { favoriteToggle } from './modules/favorite-toggle';
 import { filterDrawer, listingFilters, viewModeToggle } from './modules/listing-filters';
 import { inboxBadge, inboxPane, inboxThread } from './modules/inbox';
 import { listingGallery } from './modules/gallery';
 import { contactReveal, shareAction } from './modules/reveal';
 import { disclosureGroup, navigationDrawer, searchSuggest, stickyHeader } from './modules/navigation';
+import { liveRegion, orderBoard } from './modules/orders';
+import { cartRoot, optionEditor, productFilter } from './modules/store';
 
 const behaviors: readonly Behavior<never>[] = [
     navigationDrawer,
@@ -30,6 +43,15 @@ const behaviors: readonly Behavior<never>[] = [
     confirmAction,
     ratingInput,
     revealPanel,
+    submitOnce,
+    choiceGroup,
+    checkAllGroup,
+    dialogOpener,
+    cartRoot,
+    productFilter,
+    optionEditor,
+    orderBoard,
+    liveRegion,
 ];
 
 function boot(): void {

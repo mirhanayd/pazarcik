@@ -24,8 +24,8 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Jeffgreco13\FilamentBreezy\BreezyCore;
 use Modules\Category\CategoryPlugin;
 use Modules\Demo\App\Http\Middleware\ResolveDemoRequest;
-use Modules\Listing\ListingPlugin;
 use Modules\Kktc\KktcPlugin;
+use Modules\Listing\ListingPlugin;
 use Modules\Location\LocationPlugin;
 use Modules\Notification\NotificationPlugin;
 use Modules\Offer\OfferPlugin;
@@ -35,6 +35,7 @@ use Modules\Report\ReportPlugin;
 use Modules\Review\ReviewPlugin;
 use Modules\Site\App\Http\Middleware\BootstrapAppData;
 use Modules\Site\SitePlugin;
+use Modules\Store\StorePlugin;
 use Modules\User\UserPlugin;
 use Modules\Video\VideoPlugin;
 use MWGuerra\FileManager\Filament\Pages\FileManager;
@@ -88,6 +89,7 @@ class AdminPanelProvider extends PanelProvider
                 NotificationPlugin::make(),
                 PromotionPlugin::make(),
                 OfferPlugin::make(),
+                StorePlugin::make(),
                 PagePlugin::make(),
             ])
             ->pages([Dashboard::class])

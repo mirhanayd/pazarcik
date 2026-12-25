@@ -7,7 +7,7 @@ return [
     'env' => env('APP_ENV', 'production'),
     'debug' => (bool) env('APP_DEBUG', false),
     'url' => env('APP_URL', 'http://localhost'),
-    'timezone' => env('APP_TIMEZONE', 'Europe/Istanbul'),
+    'timezone' => env('APP_TIMEZONE', 'Asia/Famagusta'),
     'locale' => env('APP_LOCALE', 'tr'),
 
     'available_locales' => ['tr', 'en'],

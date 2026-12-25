@@ -45,7 +45,7 @@ class OrderController extends Controller
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'review' => ['nullable', 'string', 'max:500'],
         ]);
-        $order->review((int) $data['rating'], $data['review'] ?? null);
+        $order->addReview((int) $data['rating'], $data['review'] ?? null);
 
         return back()->with('success', __('store::messages.review_saved'));
     }

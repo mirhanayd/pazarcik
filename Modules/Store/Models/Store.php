@@ -304,9 +304,11 @@ class Store extends Model implements HasMedia
         $closesAt = $hours->closesAt(now());
 
         if ($closesAt !== null) {
-            return (bool) $this->getAttribute('is_accepting_orders')
-                ? __('store::messages.open_until', ['time' => $closesAt])
-                : __('store::messages.not_accepting');
+            return match (true) {
+                ! (bool) $this->getAttribute('is_accepting_orders') => __('store::messages.not_accepting'),
+                $hours->staysOpenAfterClosing(now()) => __('store::messages.open'),
+                default => __('store::messages.open_until', ['time' => $closesAt]),
+            };
         }
 
         $opening = $hours->opensAt(now());

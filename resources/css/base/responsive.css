@@ -29,6 +29,12 @@ table {
     input:not([type='checkbox'], [type='radio']) {
         min-height: 44px;
     }
+
+    .breadcrumb a,
+    .card__head > a {
+        display: inline-flex;
+        align-items: center;
+    }
 }
 
 @media (min-width: 48rem) and (max-width: 63.999rem) {

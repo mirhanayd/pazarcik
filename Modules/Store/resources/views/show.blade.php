@@ -11,6 +11,8 @@
     $hours = $store->hours();
     $freeOver = $store->getAttribute('free_delivery_over');
     $canOrder = $store->isApproved();
+    $hasFilter = $store->isMarket() || $menu->sum(static fn (array $section): int => $section['products']->count()) > 20;
+    $hasSections = $menu->count() > 1;
 @endphp
 
 @if($cover)
@@ -67,15 +69,16 @@
                 @if($menu->isEmpty())
                     <x-ui.empty-state :icon="$store->isMarket() ? 'basket' : 'utensils'" :title="__('store::messages.empty_menu')"/>
                 @else
+                    @if($hasFilter || $hasSections)
                     <div class="menu-tools">
-                        @if($store->isMarket() || $menu->sum(fn (array $section): int => $section['products']->count()) > 20)
+                        @if($hasFilter)
                             <span class="input-affix">
                                 <x-ui.icon name="search" class="input-affix__icon"/>
                                 <label class="visually-hidden" for="product-filter">{{ __('store::messages.search_in_store') }}</label>
                                 <input id="product-filter" type="search" class="input" placeholder="{{ __('store::messages.search_in_store') }}" autocomplete="off" data-product-filter>
                             </span>
                         @endif
-                        @if($menu->count() > 1)
+                        @if($hasSections)
                             <nav class="scroller" aria-label="{{ __('store::messages.sections') }}">
                                 @foreach($menu as $section)
                                     <a href="#section-{{ $section['id'] }}" class="pill">{{ $section['name'] }}</a>
@@ -83,6 +86,7 @@
                             </nav>
                         @endif
                     </div>
+                    @endif
 
                     @foreach($menu as $section)
                         <section class="section menu-section" id="section-{{ $section['id'] }}" data-product-section>
@@ -105,7 +109,11 @@
                                 @php($range = $hours->forDay($day))
                                 <div class="spec-list__row">
                                     <dt class="spec-list__label">{{ __('store::messages.day_'.$day) }}</dt>
-                                    <dd class="spec-list__value">{{ $range ? $range['from'].' – '.$range['to'] : __('store::messages.closed') }}</dd>
+                                    <dd class="spec-list__value">{{ match (true) {
+                                        $range === null => __('store::messages.closed'),
+                                        $range['from'] === $range['to'] => __('store::messages.all_day'),
+                                        default => $range['from'].' – '.$range['to'],
+                                    } }}</dd>
                                 </div>
                             @endforeach
                         </dl>

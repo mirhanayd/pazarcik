@@ -31,6 +31,7 @@ return [
     'start_free' => 'Ücretsiz başla',
     'post_listing_cta' => 'İlan ver',
     'sell' => 'Sat',
+    'marketplace' => 'Al-Sat',
     'tagline' => 'Çevrenizde her şeyi alın ve satın.',
     'clear' => 'Temizle',
     'close' => 'Kapat',

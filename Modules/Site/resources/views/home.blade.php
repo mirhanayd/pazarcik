@@ -95,7 +95,7 @@
                 <a href="{{ auth()->check() ? route('panel.listings.create') : route('register') }}" class="button button--secondary">
                     {{ __('site::messages.post_listing_cta') }}
                 </a>
-                <a href="{{ route('promotions.plans') }}" class="button button--ghost" style="color:#fff">
+                <a href="{{ route('promotions.plans') }}" class="button button--ghost" style="color:inherit">
                     {{ __('promotion::messages.plans') }}
                 </a>
             </div>

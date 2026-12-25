@@ -29,7 +29,7 @@
                         {{ $order->getAttribute('customer_name') }} · {{ $order->getAttribute('customer_phone') }}<br>
                         {{ $order->getAttribute('address') }}, {{ $order->placeLabel() }}
                     </p>
-                    @if($order->isCancelled())<p class="text-muted">{{ $order->cancellationLabel() }}</p>@endif
+                    @if($order->isCancelled())<p class="text-muted">{{ $order->cancellationLabel(auth()->id()) }}</p>@endif
                     @if(filled($order->getAttribute('review')))<p class="text-body">{{ $order->getAttribute('review') }}</p>@endif
                 </div>
             </details>

@@ -23,6 +23,22 @@ export interface InboxCountsEvent {
     readonly counts: { readonly unread_messages_total: number };
 }
 
+export interface CartResponse {
+    readonly count: number;
+    readonly html: string;
+}
+
+export interface LiveResponse {
+    readonly html: string;
+    readonly done?: boolean;
+    readonly waiting?: number;
+}
+
+export interface OrderEvent {
+    readonly code: string;
+    readonly status: string;
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null;
 }
@@ -59,4 +75,16 @@ export function isInboxMessageEvent(value: unknown): value is InboxMessageEvent 
 
 export function isInboxCountsEvent(value: unknown): value is InboxCountsEvent {
     return isRecord(value) && isRecord(value['counts']) && typeof value['counts']['unread_messages_total'] === 'number';
+}
+
+export function isCartResponse(value: unknown): value is CartResponse {
+    return isRecord(value) && typeof value['count'] === 'number' && typeof value['html'] === 'string';
+}
+
+export function isLiveResponse(value: unknown): value is LiveResponse {
+    return isRecord(value) && typeof value['html'] === 'string';
+}
+
+export function isOrderEvent(value: unknown): value is OrderEvent {
+    return isRecord(value) && typeof value['code'] === 'string' && typeof value['status'] === 'string';
 }

@@ -45,7 +45,7 @@
 
                 <div class="sheet__body">
                     @foreach($groups as $group)
-                        @php($single = $group['max'] === 1)
+                        @php($single = $group['max'] === 1 && $group['min'] === 1)
                         <fieldset
                             class="field"
                             @unless($single)
