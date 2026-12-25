@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Modules\Listing\Models\Listing;
 use Modules\Site\App\Support\LocalMedia;
@@ -62,6 +63,18 @@ class StoreProduct extends Model implements HasMedia
             ->where(static fn (Builder $stock): Builder => $stock->whereNull('stock')->orWhere('stock', '>', 0));
     }
 
+    public static function runningOut(Store $store, int $limit = 5): Collection
+    {
+        return $store->products()
+            ->where(static fn (Builder $query): Builder => $query
+                ->where('is_available', false)
+                ->orWhere('stock', '<=', (int) config('store.low_stock')))
+            ->reorder()
+            ->orderByRaw('(is_available AND stock > 0), name')
+            ->limit($limit)
+            ->get();
+    }
+
     public static function publish(Store $store, array $data): self
     {
         return $store->products()->create([
@@ -78,6 +91,11 @@ class StoreProduct extends Model implements HasMedia
     public function setAvailable(bool $available): void
     {
         $this->update(['is_available' => $available]);
+    }
+
+    public function setStock(?int $stock): void
+    {
+        $this->update(['stock' => $stock]);
     }
 
     public function optionGroups(): ProductOptions
@@ -109,6 +127,15 @@ class StoreProduct extends Model implements HasMedia
     public static function returnStock(int $productId, int $quantity): void
     {
         static::query()->whereKey($productId)->whereNotNull('stock')->increment('stock', $quantity);
+    }
+
+    public function shortageLabel(): string
+    {
+        $stock = $this->getAttribute('stock');
+
+        return $this->getAttribute('is_available') && $stock > 0
+            ? __('store::messages.stock_left', ['count' => $stock])
+            : __('store::messages.sold_out');
     }
 
     public function priceLabel(): string

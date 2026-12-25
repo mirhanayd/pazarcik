@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
-use Modules\Store\Http\Controllers\Api\V1\MerchantController;
+use Modules\Store\Http\Controllers\Api\V1\BusinessController;
 use Modules\Store\Http\Controllers\Api\V1\OrderController;
 use Modules\Store\Http\Controllers\Api\V1\StoreController;
 use Modules\Store\Http\Middleware\EnsureStoreOwner;
@@ -25,7 +25,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('orders/{order}/review', [OrderController::class, 'review'])->name('orders.review');
 
-    Route::get('me/stores', [MerchantController::class, 'stores'])->name('me.stores.index');
+    Route::get('me/stores', [BusinessController::class, 'stores'])->name('me.stores.index');
 
     Route::middleware(EnsureStoreOwner::class)
         ->prefix('me/stores/{store}')
@@ -33,12 +33,12 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->name('me.stores.')
         ->scopeBindings()
         ->group(function (): void {
-            Route::post('accepting', [MerchantController::class, 'accepting'])->name('accepting');
-            Route::get('orders', [MerchantController::class, 'orders'])->name('orders.index');
-            Route::post('orders/{order}/{action}', [MerchantController::class, 'updateOrder'])
+            Route::post('accepting', [BusinessController::class, 'accepting'])->name('accepting');
+            Route::get('orders', [BusinessController::class, 'orders'])->name('orders.index');
+            Route::post('orders/{order}/{action}', [BusinessController::class, 'updateOrder'])
                 ->whereIn('action', OrderActionRequest::ACTIONS)
                 ->name('orders.update');
-            Route::get('products', [MerchantController::class, 'products'])->name('products.index');
-            Route::post('products/{product}/availability', [MerchantController::class, 'availability'])->name('products.availability');
+            Route::get('products', [BusinessController::class, 'products'])->name('products.index');
+            Route::post('products/{product}/availability', [BusinessController::class, 'availability'])->name('products.availability');
         });
 });

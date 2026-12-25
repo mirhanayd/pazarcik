@@ -1,7 +1,7 @@
-@extends('panel::layouts.panel', ['panelSection' => 'stores'])
+@extends('store::layouts.business', ['businessSection' => 'products'])
 
 @php
-    $action = $product->exists ? route('panel.stores.products.update', [$store, $product]) : route('panel.stores.products.store', $store);
+    $action = $product->exists ? route('business.products.update', [$store, $product]) : route('business.products.store', $store);
     $groups = is_array(old('options')) ? array_values(old('options')) : array_map(
         static fn (array $group): array => [...$group, 'required' => $group['min'] > 0],
         $product->optionGroups()->toArray(),
@@ -12,13 +12,10 @@
 
 @section('title', $product->exists ? $product->getAttribute('name') : __('store::messages.new_product'))
 
-@section('panel_content')
+@section('business_content')
 <header class="panel-head">
-    <div class="panel-head__text">
-        <h1 class="title-page">{{ $product->exists ? $product->getAttribute('name') : __('store::messages.new_product') }}</h1>
-        <p class="text-muted">{{ $store->getAttribute('name') }}</p>
-    </div>
-    <a href="{{ route('panel.stores.products.index', $store) }}" class="button button--ghost">
+    <h1 class="title-page">{{ $product->exists ? $product->getAttribute('name') : __('store::messages.new_product') }}</h1>
+    <a href="{{ route('business.products.index', $store) }}" class="button button--ghost">
         <x-ui.icon name="arrow-left"/>
         <span>{{ __('store::messages.back') }}</span>
     </a>
@@ -104,15 +101,15 @@
 
         <div data-option-groups>
             @foreach($groups as $index => $group)
-                @include('store::merchant.partials.option-group', ['index' => $index, 'group' => $group])
+                @include('store::business.partials.option-group', ['index' => $index, 'group' => $group])
             @endforeach
         </div>
 
         <template data-option-group-template>
-            @include('store::merchant.partials.option-group', ['index' => '__GROUP__', 'group' => ['max' => 1, 'choices' => [[], []]]])
+            @include('store::business.partials.option-group', ['index' => '__GROUP__', 'group' => ['max' => 1, 'choices' => [[], []]]])
         </template>
         <template data-option-choice-template>
-            @include('store::merchant.partials.option-choice', ['index' => '__GROUP__', 'position' => '__CHOICE__', 'choice' => []])
+            @include('store::business.partials.option-choice', ['index' => '__GROUP__', 'position' => '__CHOICE__', 'choice' => []])
         </template>
         @error('options.*')<div class="card__body"><p class="field__error">{{ $message }}</p></div>@enderror
     </section>
@@ -123,7 +120,7 @@
 </form>
 
 @if($product->exists)
-    <form method="POST" action="{{ route('panel.stores.products.destroy', [$store, $product]) }}" data-confirm="{{ __('store::messages.remove_product_confirm') }}">
+    <form method="POST" action="{{ route('business.products.destroy', [$store, $product]) }}" data-confirm="{{ __('store::messages.remove_product_confirm') }}">
         @csrf
         @method('DELETE')
         <button type="submit" class="button button--critical">{{ __('store::messages.remove_product') }}</button>

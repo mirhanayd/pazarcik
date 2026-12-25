@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Store\Http\Controllers\Merchant;
+namespace Modules\Store\Http\Controllers\Business;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
@@ -20,19 +20,20 @@ class OrderController extends Controller
     {
         $data = ['store' => $store, 'orders' => StoreOrder::openForStore($store)];
 
-        if (! $request->expectsJson()) {
-            return view('store::merchant.orders', $data);
-        }
-
-        return response()->json([
-            'html' => view('store::merchant.partials.board', $data)->render(),
-            'waiting' => $data['orders']->filter(static fn (StoreOrder $order): bool => $order->isPending())->count(),
-        ]);
+        return $request->expectsJson()
+            ? response()->json(['html' => view('store::business.partials.board', $data)->render()])
+            : view('store::business.orders', $data);
     }
 
-    public function history(Store $store): View
+    public function history(Request $request, Store $store): View
     {
-        return view('store::merchant.history', ['store' => $store, 'orders' => StoreOrder::historyForStore($store)]);
+        $term = trim($request->string('q')->toString());
+
+        return view('store::business.history', [
+            'store' => $store,
+            'term' => $term,
+            'orders' => StoreOrder::historyForStore($store, $term),
+        ]);
     }
 
     public function update(OrderActionRequest $request, Store $store, StoreOrder $order): RedirectResponse|Response

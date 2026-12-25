@@ -25,7 +25,7 @@ class StoreDemoSeeder extends Seeder
 
         foreach ($this->stores() as $index => $details) {
             $villages = array_keys($districts[$details['city']] ?? reset($districts));
-            $store = Store::apply((int) $owners[$index % count($owners)], [
+            $business = [
                 'phone' => '0392 000 00 0'.$index,
                 'district_id' => $villages[0],
                 'address' => 'Örnek Sokak '.($index + 1),
@@ -35,7 +35,9 @@ class StoreDemoSeeder extends Seeder
                 'accepts_card' => $index % 2 === 0,
                 'opening_hours' => OpeningHours::everyDay(...$details['hours'])->toArray(),
                 ...$details['store'],
-            ]);
+            ];
+            $store = Store::open((int) $owners[$index % count($owners)], $business);
+            $store->updateDetails($business);
             $store->approve();
 
             foreach ($details['menu'] as $name => $products) {

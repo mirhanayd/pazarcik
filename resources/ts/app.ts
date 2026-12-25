@@ -1,6 +1,7 @@
 import '../css/app.css';
 
 import { startBehaviors, type Behavior } from './core/behavior';
+import { chartColumns } from './modules/chart';
 import {
     characterCounter,
     checkAllGroup,
@@ -18,13 +19,14 @@ import { filterDrawer, listingFilters, viewModeToggle } from './modules/listing-
 import { inboxBadge, inboxPane, inboxThread } from './modules/inbox';
 import { listingGallery } from './modules/gallery';
 import { contactReveal, shareAction } from './modules/reveal';
-import { disclosureGroup, navigationDrawer, searchSuggest, stickyHeader } from './modules/navigation';
-import { liveRegion, orderBoard } from './modules/orders';
+import { disclosureGroup, navigationDrawer, panelNavigation, searchSuggest, stickyHeader } from './modules/navigation';
+import { liveRegion, orderAlert } from './modules/orders';
 import { cartRoot, optionEditor, productFilter } from './modules/store';
 
 const behaviors: readonly Behavior<never>[] = [
     navigationDrawer,
     disclosureGroup,
+    panelNavigation,
     stickyHeader,
     searchSuggest,
     listingFilters,
@@ -50,8 +52,9 @@ const behaviors: readonly Behavior<never>[] = [
     cartRoot,
     productFilter,
     optionEditor,
-    orderBoard,
+    orderAlert,
     liveRegion,
+    chartColumns,
 ];
 
 function boot(): void {

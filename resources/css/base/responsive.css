@@ -31,7 +31,9 @@ table {
     }
 
     .breadcrumb a,
-    .card__head > a {
+    .card__head > a,
+    .review-item__head > a,
+    a.line-list__name {
         display: inline-flex;
         align-items: center;
     }

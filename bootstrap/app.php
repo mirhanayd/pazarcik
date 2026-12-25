@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 use Modules\Demo\App\Http\Middleware\ResolveDemoRequest;
 use Modules\Site\App\Http\Middleware\BootstrapAppData;
@@ -22,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
             BootstrapAppData::class,
             SetLocale::class,
         ]);
+
+        $middleware->redirectGuestsTo(static fn (Request $request): string => route($request->is('business/*') ? 'business.login' : 'login'));
 
         $middleware->appendToPriorityList(StartSession::class, ResolveDemoRequest::class);
         $middleware->appendToPriorityList(ResolveDemoRequest::class, BootstrapAppData::class);

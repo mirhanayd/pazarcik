@@ -8,6 +8,7 @@
     $messageCount = max(0, (int) ($account['messages'] ?? 0));
     $notificationCount = max(0, (int) ($account['notifications'] ?? 0));
     $favoriteCount = max(0, (int) ($account['favorites'] ?? 0));
+    $ownsBusiness = (bool) ($account['owns_business'] ?? false);
     $badge = static fn (int $count): string => $count > 99 ? '99+' : (string) $count;
     $navCategories = collect($headerNavCategories ?? [])->values();
     $cities = collect($headerCities ?? []);
@@ -64,6 +65,8 @@
 <body
     @foreach(($realtime ?? null) ?: [] as $name => $value) data-realtime-{{ $name }}="{{ $value }}" @endforeach
 >
+
+@yield('topbar')
 
 @unless($chromeless)
 <header class="site-header" data-sticky-header>
@@ -164,11 +167,14 @@
                         <summary class="icon-button" aria-label="{{ __('site::messages.account') }}"><x-ui.icon name="user"/></summary>
                         <div class="menu__panel">
                             <p class="menu__label">{{ auth()->user()->getDisplayName() }}</p>
+                            @if($ownsBusiness)
+                                <a href="{{ route('business.index') }}" class="menu__item">{{ __('store::messages.control_panel') }}</a>
+                                <div class="menu__separator"></div>
+                            @endif
                             <a href="{{ route('panel.index') }}" class="menu__item">{{ __('site::messages.dashboard') }}</a>
                             <a href="{{ route('panel.listings.index') }}" class="menu__item">{{ __('site::messages.my_listings') }}</a>
                             <a href="{{ route('panel.offers.index') }}" class="menu__item">{{ __('offer::messages.offers') }}</a>
                             <a href="{{ route('panel.orders.index') }}" class="menu__item">{{ __('store::messages.my_orders') }}</a>
-                            <a href="{{ route('panel.stores.index') }}" class="menu__item">{{ __('store::messages.my_stores') }}</a>
                             <a href="{{ route('panel.promotions.index') }}" class="menu__item">{{ __('promotion::messages.promotions') }}</a>
                             <a href="{{ route('panel.profile.edit') }}" class="menu__item">{{ __('site::messages.my_profile') }}</a>
                             <div class="menu__separator"></div>
@@ -245,11 +251,13 @@
                 <p class="text-eyebrow">{{ __('site::messages.account') }}</p>
                 <div class="nav-list">
                     @auth
+                        @if($ownsBusiness)
+                            <a href="{{ route('business.index') }}" class="nav-list__item"><span>{{ __('store::messages.control_panel') }}</span><x-ui.icon name="chevron-right"/></a>
+                        @endif
                         <a href="{{ route('panel.index') }}" class="nav-list__item"><span>{{ __('site::messages.dashboard') }}</span><x-ui.icon name="chevron-right"/></a>
                         <a href="{{ route('panel.listings.index') }}" class="nav-list__item"><span>{{ __('site::messages.my_listings') }}</span><x-ui.icon name="chevron-right"/></a>
                         <a href="{{ route('panel.offers.index') }}" class="nav-list__item"><span>{{ __('offer::messages.offers') }}</span><x-ui.icon name="chevron-right"/></a>
                         <a href="{{ route('panel.orders.index') }}" class="nav-list__item"><span>{{ __('store::messages.my_orders') }}</span><x-ui.icon name="chevron-right"/></a>
-                        <a href="{{ route('panel.stores.index') }}" class="nav-list__item"><span>{{ __('store::messages.my_stores') }}</span><x-ui.icon name="chevron-right"/></a>
                         <a href="{{ route('favorites.index') }}" class="nav-list__item"><span>{{ __('site::messages.favorites') }}</span><x-ui.icon name="chevron-right"/></a>
                         <a href="{{ route('panel.notifications.index') }}" class="nav-list__item"><span>{{ __('notification::messages.notifications') }}</span><x-ui.icon name="chevron-right"/></a>
                         <a href="{{ route('panel.profile.edit') }}" class="nav-list__item"><span>{{ __('site::messages.my_profile') }}</span><x-ui.icon name="chevron-right"/></a>
@@ -285,7 +293,7 @@
 @endunless
 
 <main>
-    @if(session('success') || session('error') || $errors->any())
+    @if(! $chromeless && (session('success') || session('error') || $errors->any()))
         <div class="shell shell--wide" style="padding-top: var(--space-4)">
             <x-ui.flash/>
         </div>
@@ -339,7 +347,7 @@
                     <a href="{{ route('login') }}" class="site-footer__link">{{ __('site::messages.login') }}</a>
                     <a href="{{ route('register') }}" class="site-footer__link">{{ __('site::messages.register') }}</a>
                 @endauth
-                <a href="{{ route('panel.stores.create') }}" class="site-footer__link">{{ __('store::messages.join') }}</a>
+                <a href="{{ route('business.index') }}" class="site-footer__link">{{ $ownsBusiness ? __('store::messages.control_panel') : __('store::messages.business_account') }}</a>
             </div>
         </div>
 

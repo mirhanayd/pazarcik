@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Store\Http\Controllers\Merchant;
+namespace Modules\Store\Http\Controllers\Business;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;

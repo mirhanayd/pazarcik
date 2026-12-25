@@ -94,10 +94,10 @@ export const liveRegion = defineBehavior<HTMLElement>({
     },
 });
 
-export const orderBoard = defineBehavior<HTMLElement>({
-    name: 'order-board',
-    selector: '[data-order-board]',
-    mount(board) {
+export const orderAlert = defineBehavior<HTMLElement>({
+    name: 'order-alert',
+    selector: '[data-order-alert]',
+    mount(region) {
         const toggle = query<HTMLButtonElement>('[data-order-sound]', HTMLButtonElement);
         const title = document.title;
         let audio: AudioContext | null = null;
@@ -141,7 +141,7 @@ export const orderBoard = defineBehavior<HTMLElement>({
             document.addEventListener('pointerdown', () => void audio?.resume(), { once: true });
         }
 
-        board.addEventListener(UPDATED_EVENT, (event) => {
+        region.addEventListener(UPDATED_EVENT, (event) => {
             const waiting = event instanceof CustomEvent && isLiveResponse(event.detail) ? (event.detail.waiting ?? 0) : 0;
             paintTitle(waiting);
 
@@ -150,6 +150,6 @@ export const orderBoard = defineBehavior<HTMLElement>({
             }
         });
 
-        paintTitle(numericAttribute(board, 'data-order-board') ?? 0);
+        paintTitle(numericAttribute(region, 'data-order-alert') ?? 0);
     },
 });

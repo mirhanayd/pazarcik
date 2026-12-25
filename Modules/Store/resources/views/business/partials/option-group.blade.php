@@ -11,7 +11,7 @@
     </div>
     <div class="option-group__choices" data-option-choices>
         @foreach(array_values($group['choices'] ?? []) as $position => $choice)
-            @include('store::merchant.partials.option-choice', ['index' => $index, 'position' => $position, 'choice' => $choice])
+            @include('store::business.partials.option-choice', ['index' => $index, 'position' => $position, 'choice' => $choice])
         @endforeach
     </div>
     <button type="button" class="button button--ghost button--small" data-option-choice-add><x-ui.icon name="plus"/>{{ __('store::messages.add_choice') }}</button>

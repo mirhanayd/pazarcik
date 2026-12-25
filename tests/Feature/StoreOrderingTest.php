@@ -29,7 +29,6 @@ use Modules\User\App\Models\Profile;
 use Modules\User\App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use Spatie\Permission\Models\Role;
 use Tests\Concerns\CreatesStores;
 use Tests\TestCase;
 
@@ -48,37 +47,6 @@ class StoreOrderingTest extends TestCase
         config(['kktc.push.enabled' => true]);
         $this->seed(KktcLocationSeeder::class);
         $this->travelTo(Carbon::parse('2026-12-23 18:30', config('app.timezone')));
-    }
-
-    #[Test]
-    public function a_restaurant_goes_live_after_it_is_approved(): void
-    {
-        $owner = User::factory()->create();
-        $admin = User::factory()->create();
-        $admin->assignRole(Role::findOrCreate('admin'));
-
-        $this->actingAs($owner)->get(route('panel.stores.create'))->assertOk();
-        $this->post(route('panel.stores.store'), [
-            ...$this->storeDetails(['accepts_cash' => '1', 'accepts_card' => null, 'opening_hours' => null]),
-            'hours' => [5 => ['open' => '1', 'from' => '18:00', 'to' => '02:00'], 6 => ['from' => '10:00', 'to' => '22:00']],
-            'cover' => UploadedFile::fake()->image('kapak.jpg', 1600, 900),
-        ])->assertSessionHasNoErrors()->assertRedirect();
-
-        $store = Store::query()->firstOrFail();
-        $this->product($store);
-        $this->assertSame(['pending', 'girne-kebap-evi', 'Girne'], [$store->getAttribute('status'), $store->getAttribute('slug'), $store->getAttribute('city')]);
-        $this->assertSame([5 => ['from' => '18:00', 'to' => '02:00']], $store->hours()->toArray());
-        $this->assertNotNull($store->coverUrl());
-        $this->assertSame(1, UserNotification::unreadCountForUser((int) $admin->getKey()));
-        $this->get(route('stores.restaurants'))->assertOk()->assertDontSee('Girne Kebap Evi');
-        $this->actingAs($admin)->get(route('stores.show', $store))->assertNotFound();
-
-        $store->approve();
-
-        $this->get(route('stores.restaurants'))->assertOk()->assertSee('Girne Kebap Evi');
-        $this->get(route('stores.markets'))->assertOk()->assertDontSee('Girne Kebap Evi');
-        $this->get(route('stores.show', $store))->assertOk()->assertSee('Adana Kebap');
-        $this->assertSame(1, UserNotification::unreadCountForUser((int) $owner->getKey()));
     }
 
     #[Test]
@@ -118,19 +86,19 @@ class StoreOrderingTest extends TestCase
         $this->get(route('panel.orders.show', $order))->assertOk()->assertSee('Onay bekleniyor')->assertSee('18:45');
         Queue::assertPushed(SendPushNotification::class, fn (SendPushNotification $job): bool => $job->title === 'Yeni sipariş' && $job->data['role'] === 'store');
 
-        $this->actingAs($owner)->get(route('panel.stores.orders.index', $store))->assertOk()->assertSee('Mehmet Demir')->assertSee('Zili çalmayın');
-        $this->post(route('panel.stores.orders.update', [$store, $order, 'accept']), ['minutes' => 45])->assertSessionHasNoErrors();
-        $this->post(route('panel.stores.orders.update', [$store, $order, 'complete']))->assertSessionHasErrors('order');
-        $this->post(route('panel.stores.orders.update', [$store, $order, 'dispatch']))->assertSessionHasNoErrors();
+        $this->actingAs($owner)->get(route('business.orders.index', $store))->assertOk()->assertSee('Mehmet Demir')->assertSee('Zili çalmayın');
+        $this->post(route('business.orders.update', [$store, $order, 'accept']), ['minutes' => 45])->assertSessionHasNoErrors();
+        $this->post(route('business.orders.update', [$store, $order, 'complete']))->assertSessionHasErrors('order');
+        $this->post(route('business.orders.update', [$store, $order, 'dispatch']))->assertSessionHasNoErrors();
         $this->actingAs($customer)->get(route('panel.orders.show', $order))->assertSee('Siparişiniz yolda')->assertSee('Tahmini 19:15');
-        $this->actingAs($owner)->post(route('panel.stores.orders.update', [$store, $order, 'complete']))->assertSessionHasNoErrors();
+        $this->actingAs($owner)->post(route('business.orders.update', [$store, $order, 'complete']))->assertSessionHasNoErrors();
 
         $this->actingAs($customer)->post(route('panel.orders.review', $order), ['rating' => 4, 'review' => 'Sıcak geldi.'])->assertSessionHasNoErrors();
         $this->post(route('panel.orders.review', $order), ['rating' => 1])->assertSessionHasErrors('rating');
         $this->assertSame(['4.00', 1], [$store->refresh()->getAttribute('rating_average'), $store->getAttribute('rating_count')]);
         $this->get(route('stores.show', $store))->assertSee('Sıcak geldi.')->assertSee('Mehmet D.')->assertDontSee('Mehmet Demir');
         $this->assertSame(3, UserNotification::unreadCountForUser((int) $customer->getKey()));
-        $this->actingAs($owner)->get(route('panel.stores.orders.history', $store))->assertOk()->assertSee($order->getAttribute('code'));
+        $this->actingAs($owner)->get(route('business.orders.history', $store))->assertOk()->assertSee($order->getAttribute('code'));
     }
 
     #[Test]
@@ -239,7 +207,7 @@ class StoreOrderingTest extends TestCase
         $order->accept(30);
 
         $this->actingAs($customer)->post(route('panel.orders.cancel', $order))->assertSessionHasErrors('order');
-        $this->actingAs($owner)->post(route('panel.stores.orders.update', [$order->store, $order, 'cancel']), ['reason' => 'out_of_stock'])->assertSessionHasNoErrors();
+        $this->actingAs($owner)->post(route('business.orders.update', [$order->store, $order, 'cancel']), ['reason' => 'out_of_stock'])->assertSessionHasNoErrors();
 
         $this->actingAs($customer)->get(route('panel.orders.show', $order))->assertSee('Sipariş iptal edildi')->assertSee('Ürün kalmadı');
         $this->assertSame('Girne Kebap Evi · Ürün kalmadı', UserNotification::query()->where('user_id', $customer->getKey())->latest('id')->value('body'));
@@ -272,11 +240,11 @@ class StoreOrderingTest extends TestCase
 
         $this->get(route('panel.orders.show', $order))->assertNotFound();
         $this->post(route('panel.orders.cancel', $order))->assertNotFound();
-        $this->get(route('panel.stores.orders.index', $order->store))->assertNotFound();
-        $this->post(route('panel.stores.orders.update', [$foreign, $order, 'accept']), ['minutes' => 30])->assertNotFound();
-        $this->put(route('panel.stores.products.update', [$foreign, $product]), ['name' => 'X', 'price' => 1])->assertNotFound();
-        $this->put(route('panel.stores.update', $order->store), [])->assertNotFound();
-        $this->delete(route('panel.stores.destroy', $order->store))->assertNotFound();
+        $this->get(route('business.orders.index', $order->store))->assertNotFound();
+        $this->post(route('business.orders.update', [$foreign, $order, 'accept']), ['minutes' => 30])->assertNotFound();
+        $this->put(route('business.products.update', [$foreign, $product]), ['name' => 'X', 'price' => 1])->assertNotFound();
+        $this->put(route('business.update', $order->store), [])->assertNotFound();
+        $this->delete(route('business.destroy', $order->store))->assertNotFound();
         $this->assertTrue($order->refresh()->isPending());
     }
 
@@ -289,7 +257,7 @@ class StoreOrderingTest extends TestCase
         $order->cancel(StoreOrder::ACTOR_CUSTOMER);
 
         $this->actingAs($customer)->get(route('panel.orders.show', $order))->assertSee('Siparişi siz iptal ettiniz.');
-        $this->actingAs($owner)->get(route('panel.stores.orders.history', $order->store))
+        $this->actingAs($owner)->get(route('business.orders.history', $order->store))
             ->assertSee('Müşteri siparişi iptal etti.')
             ->assertDontSee('Siparişi siz iptal ettiniz.');
     }
@@ -331,10 +299,10 @@ class StoreOrderingTest extends TestCase
         $store = $this->openStore($owner);
         $this->actingAs($owner);
 
-        $this->post(route('panel.stores.sections.store', $store), ['name' => 'İçecekler'])->assertSessionHasNoErrors();
-        $this->post(route('panel.stores.sections.store', $store), ['name' => 'Kebaplar'])->assertSessionHasNoErrors();
+        $this->post(route('business.sections.store', $store), ['name' => 'İçecekler'])->assertSessionHasNoErrors();
+        $this->post(route('business.sections.store', $store), ['name' => 'Kebaplar'])->assertSessionHasNoErrors();
         [$drinks, $kebabs] = StoreSection::query()->orderBy('id')->get()->all();
-        $this->post(route('panel.stores.sections.up', [$store, $kebabs]))->assertSessionHasNoErrors();
+        $this->post(route('business.sections.up', [$store, $kebabs]))->assertSessionHasNoErrors();
 
         $form = [
             'name' => 'Adana Kebap',
@@ -347,8 +315,8 @@ class StoreOrderingTest extends TestCase
                 ['key' => '', 'name' => '', 'max' => '1', 'choices' => [['name' => '', 'price' => '']]],
             ],
         ];
-        $this->get(route('panel.stores.products.create', $store))->assertOk();
-        $this->post(route('panel.stores.products.store', $store), $form)->assertSessionHasNoErrors()->assertRedirect(route('panel.stores.products.index', $store));
+        $this->get(route('business.products.create', $store))->assertOk();
+        $this->post(route('business.products.store', $store), $form)->assertSessionHasNoErrors()->assertRedirect(route('business.products.index', $store));
 
         $product = StoreProduct::query()->firstOrFail();
         $groups = $product->optionGroups()->toArray();
@@ -356,8 +324,8 @@ class StoreOrderingTest extends TestCase
         $this->assertSame([0, 2, ['Közlenmiş biber', 'Soğan'], ['15.00', '0.00']], [$groups[0]['min'], $groups[0]['max'], array_column($groups[0]['choices'], 'name'), array_column($groups[0]['choices'], 'price')]);
         $this->assertNotNull($product->photoUrl());
 
-        $this->get(route('panel.stores.products.edit', [$store, $product]))->assertOk()->assertSee($groups[0]['key']);
-        $this->put(route('panel.stores.products.update', [$store, $product]), [
+        $this->get(route('business.products.edit', [$store, $product]))->assertOk()->assertSee($groups[0]['key']);
+        $this->put(route('business.products.update', [$store, $product]), [
             ...$form,
             'photo' => null,
             'remove_photo' => '1',
@@ -367,14 +335,14 @@ class StoreOrderingTest extends TestCase
         $this->assertSame([$groups[0]['key'], $groups[0]['choices'][0]['key'], '20.00', 1, 1], [$changed[0]['key'], $changed[0]['choices'][0]['key'], $changed[0]['choices'][0]['price'], $changed[0]['min'], $changed[0]['max']]);
         $this->assertNull($product->photoUrl());
 
-        $this->get(route('panel.stores.products.index', $store))->assertOk()->assertSeeInOrder(['Kebaplar', 'Adana Kebap', 'İçecekler']);
-        $this->post(route('panel.stores.products.availability', [$store, $product]), ['available' => 0])->assertSessionHasNoErrors();
+        $this->get(route('business.products.index', $store))->assertOk()->assertSeeInOrder(['Kebaplar', 'Adana Kebap', 'İçecekler']);
+        $this->post(route('business.products.availability', [$store, $product]), ['available' => 0])->assertSessionHasNoErrors();
         $this->get(route('stores.show', $store))->assertSee('Tükendi');
         $this->get(route('stores.restaurants'))->assertDontSee('Girne Kebap Evi');
 
-        $this->delete(route('panel.stores.sections.destroy', [$store, $kebabs]))->assertSessionHasNoErrors();
+        $this->delete(route('business.sections.destroy', [$store, $kebabs]))->assertSessionHasNoErrors();
         $this->assertNull($product->refresh()->getAttribute('store_section_id'));
-        $this->delete(route('panel.stores.products.destroy', [$store, $product]))->assertSessionHasNoErrors();
+        $this->delete(route('business.products.destroy', [$store, $product]))->assertSessionHasNoErrors();
         $this->assertSoftDeleted($product);
         $this->assertSame([$drinks->getKey()], $store->sections()->pluck('id')->all());
     }
@@ -445,10 +413,10 @@ class StoreOrderingTest extends TestCase
         $order = $this->placedOrder(owner: $owner);
         $this->actingAs($owner);
 
-        $this->delete(route('panel.stores.destroy', $order->store))->assertSessionHasErrors('store');
+        $this->delete(route('business.destroy', $order->store))->assertSessionHasErrors('store');
         $order->cancel(StoreOrder::ACTOR_STORE);
-        $this->delete(route('panel.stores.destroy', $order->store))->assertSessionHasNoErrors()->assertRedirect(route('panel.stores.index'));
-        $this->get(route('panel.stores.index'))->assertOk()->assertDontSee('Girne Kebap Evi');
+        $this->delete(route('business.destroy', $order->store))->assertSessionHasNoErrors()->assertRedirect(route('business.index'));
+        $this->get(route('business.index'))->assertOk()->assertDontSee('Girne Kebap Evi');
     }
 
     private function placedOrder(?User $customer = null, ?User $owner = null): StoreOrder

@@ -34,7 +34,7 @@
                         </p>
 
                         @if($order->isPending())
-                            <form method="POST" action="{{ route('panel.stores.orders.update', [$store, $order, 'accept']) }}" class="input-group" data-live-form>
+                            <form method="POST" action="{{ route('business.orders.update', [$store, $order, 'accept']) }}" class="input-group" data-live-form>
                                 @csrf
                                 <label class="visually-hidden" for="minutes-{{ $order->getKey() }}">{{ __('store::messages.delivery_time') }}</label>
                                 <select id="minutes-{{ $order->getKey() }}" name="minutes" class="select">
@@ -45,12 +45,12 @@
                                 <button type="submit" class="button button--primary">{{ __('store::messages.accept') }}</button>
                             </form>
                         @elseif($order->status() === 'preparing')
-                            <form method="POST" action="{{ route('panel.stores.orders.update', [$store, $order, 'dispatch']) }}" data-live-form>
+                            <form method="POST" action="{{ route('business.orders.update', [$store, $order, 'dispatch']) }}" data-live-form>
                                 @csrf
                                 <button type="submit" class="button button--primary button--block">{{ __('store::messages.mark_dispatched') }}</button>
                             </form>
                         @else
-                            <form method="POST" action="{{ route('panel.stores.orders.update', [$store, $order, 'complete']) }}" data-live-form>
+                            <form method="POST" action="{{ route('business.orders.update', [$store, $order, 'complete']) }}" data-live-form>
                                 @csrf
                                 <button type="submit" class="button button--primary button--block">{{ __('store::messages.mark_delivered') }}</button>
                             </form>
@@ -58,7 +58,7 @@
 
                         <details>
                             <summary class="text-link">{{ $order->isPending() ? __('store::messages.reject') : __('store::messages.cancel_order') }}</summary>
-                            <form method="POST" action="{{ route('panel.stores.orders.update', [$store, $order, 'cancel']) }}" class="input-group order-card__cancel" data-live-form>
+                            <form method="POST" action="{{ route('business.orders.update', [$store, $order, 'cancel']) }}" class="input-group order-card__cancel" data-live-form>
                                 @csrf
                                 <label class="visually-hidden" for="reason-{{ $order->getKey() }}">{{ __('store::messages.reason') }}</label>
                                 <select id="reason-{{ $order->getKey() }}" name="reason" class="select">

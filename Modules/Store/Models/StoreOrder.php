@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Store\Models;
 
+use App\Support\SearchText;
 use App\Support\UserDirectory;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -129,6 +131,22 @@ class StoreOrder extends Model
         return $query->whereNotIn('status', self::OPEN_STATUSES);
     }
 
+    public function scopeDelivered(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_DELIVERED);
+    }
+
+    public function scopeMatching(Builder $query, string $term): Builder
+    {
+        $digits = (string) preg_replace('/\D/', '', $term);
+
+        return $query->where(static fn (Builder $inner): Builder => $inner
+            ->where('code', mb_strtoupper($term, 'UTF-8'))
+            ->orWhereRaw(SearchText::column('customer_name').' LIKE ?', [SearchText::pattern($term)])
+            ->when(strlen($digits) >= 4, static fn (Builder $phone): Builder => $phone
+                ->orWhereRaw("regexp_replace(customer_phone, '\D', '', 'g') LIKE ?", ["%{$digits}%"])));
+    }
+
     public static function place(Store $store, int $userId, array $details, array $lines): self
     {
         return DB::transaction(static function () use ($store, $userId, $details, $lines): self {
@@ -169,9 +187,35 @@ class StoreOrder extends Model
         return $store->orders()->open()->with('items')->orderBy('id')->get();
     }
 
-    public static function historyForStore(Store $store, int $perPage = 20): LengthAwarePaginator
+    public static function historyForStore(Store $store, string $term = '', int $perPage = 20): LengthAwarePaginator
     {
-        return $store->orders()->finished()->with('items')->latest('id')->paginate($perPage)->withQueryString();
+        return $store->orders()
+            ->finished()
+            ->when($term !== '', static fn (Builder $query): Builder => $query->matching($term))
+            ->with('items')
+            ->latest('id')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    public static function ratingsForStore(Store $store, int $perPage = 20): LengthAwarePaginator
+    {
+        return $store->orders()->whereNotNull('rating')->latest('reviewed_at')->paginate($perPage)->withQueryString();
+    }
+
+    public static function dailyTotals(Store $store, CarbonInterface $since): Collection
+    {
+        return $store->orders()
+            ->where('created_at', '>=', $since)
+            ->toBase()
+            ->selectRaw('created_at::date AS day')
+            ->selectRaw('count(*) FILTER (WHERE status <> ?) AS orders', [self::STATUS_CANCELLED])
+            ->selectRaw('count(*) FILTER (WHERE status = ?) AS delivered', [self::STATUS_DELIVERED])
+            ->selectRaw('count(*) FILTER (WHERE status = ?) AS cancelled', [self::STATUS_CANCELLED])
+            ->selectRaw('COALESCE(sum(total) FILTER (WHERE status = ?), 0) AS revenue', [self::STATUS_DELIVERED])
+            ->groupByRaw('created_at::date')
+            ->get()
+            ->keyBy('day');
     }
 
     public static function reviewsForStore(Store $store, int $limit = 10): Collection
@@ -184,9 +228,17 @@ class StoreOrder extends Model
         return (int) static::query()->placedBy($userId)->open()->count();
     }
 
-    public static function waitingCountForOwner(int $userId): int
+    public static function waitingCountsForOwner(int $userId): array
     {
-        return (int) static::query()->waiting()->whereIn('store_id', Store::query()->ownedBy($userId)->select('id'))->count();
+        return static::query()
+            ->waiting()
+            ->whereIn('store_id', Store::query()->ownedBy($userId)->select('id'))
+            ->toBase()
+            ->selectRaw('store_id, count(*) AS waiting')
+            ->groupBy('store_id')
+            ->pluck('waiting', 'store_id')
+            ->map(static fn (mixed $count): int => (int) $count)
+            ->all();
     }
 
     public static function expireUnanswered(): void

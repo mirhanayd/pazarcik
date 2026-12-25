@@ -21,6 +21,7 @@ use Modules\Site\App\Support\LocalMedia;
 use Modules\Store\Events\StoreStatusChanged;
 use Modules\Store\Support\Money;
 use Modules\Store\Support\OpeningHours;
+use Modules\User\App\Models\User;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\Image\Enums\Fit;
@@ -35,6 +36,8 @@ class Store extends Model implements HasMedia
     public const TYPE_RESTAURANT = 'restaurant';
 
     public const TYPE_MARKET = 'market';
+
+    public const STATUS_DRAFT = 'draft';
 
     public const STATUS_PENDING = 'pending';
 
@@ -94,7 +97,7 @@ class Store extends Model implements HasMedia
 
     public static function statuses(): array
     {
-        return [self::STATUS_PENDING, self::STATUS_APPROVED, self::STATUS_SUSPENDED];
+        return [self::STATUS_DRAFT, self::STATUS_PENDING, self::STATUS_APPROVED, self::STATUS_SUSPENDED];
     }
 
     public static function categoriesFor(string $type): array
@@ -196,13 +199,14 @@ class Store extends Model implements HasMedia
         return static::query()
             ->with('media')
             ->ownedBy($userId)
-            ->withCount([
-                'products',
-                'orders as waiting_orders_count' => static fn (Builder $orders): Builder => $orders->waiting(),
-                'orders as open_orders_count' => static fn (Builder $orders): Builder => $orders->open(),
-            ])
+            ->withCount(self::counts())
             ->orderBy('id')
             ->get();
+    }
+
+    public function withCurrentCounts(): self
+    {
+        return $this->loadCount(self::counts());
     }
 
     public static function summariesByIds(array $ids): Collection
@@ -215,22 +219,70 @@ class Store extends Model implements HasMedia
         return (int) static::query()->where('status', self::STATUS_PENDING)->count();
     }
 
-    public static function apply(int $userId, array $data): self
+    public static function isOwner(int $userId): bool
     {
-        $store = static::query()->create([
-            ...self::details($data),
+        return static::query()->ownedBy($userId)->exists();
+    }
+
+    public static function namesOwnedBy(int $userId): Collection
+    {
+        return static::query()->ownedBy($userId)->orderBy('id')->get(['id', 'user_id', 'type', 'status', 'name']);
+    }
+
+    public static function register(array $account, array $business): self
+    {
+        return DB::transaction(static fn (): self => static::open(
+            (int) User::registerFrom([...$account, 'phone' => $business['phone']])->getKey(),
+            $business,
+        ));
+    }
+
+    public static function open(int $userId, array $business): self
+    {
+        $place = self::place((int) $business['district_id']);
+        $name = trim((string) $business['name']);
+
+        return static::query()->create([
+            ...$place,
             'user_id' => $userId,
-            'type' => $data['type'],
-            'status' => self::STATUS_PENDING,
-            'slug' => self::freeSlug((string) $data['name']),
+            'type' => $business['type'],
+            'status' => self::STATUS_DRAFT,
+            'name' => $name,
+            'slug' => self::freeSlug($name),
+            'phone' => trim((string) $business['phone']),
+            'categories' => [],
+            'address' => trim((string) $business['address']),
+            'delivery_district_ids' => [$place['district_id']],
+            'opening_hours' => OpeningHours::everyDay('10:00', '22:00')->toArray(),
             'currency' => (string) config('store.currency'),
-            'opening_hours' => OpeningHours::from($data['opening_hours'])->toArray(),
             'locale' => app()->getLocale(),
-        ]);
+        ])->refresh();
+    }
 
-        event(new StoreStatusChanged($store));
+    public function setupSteps(): array
+    {
+        return [
+            'details' => (array) $this->getAttribute('categories') !== [],
+            'products' => $this->products()->orderable()->exists(),
+        ];
+    }
 
-        return $store;
+    public function isSetUp(): bool
+    {
+        return ! in_array(false, $this->setupSteps(), true);
+    }
+
+    public function submit(): void
+    {
+        if (! $this->isDraft()) {
+            return;
+        }
+
+        if (! $this->isSetUp()) {
+            throw ValidationException::withMessages(['store' => [__('store::messages.setup_incomplete')]]);
+        }
+
+        $this->changeStatus(self::STATUS_PENDING);
     }
 
     public function updateDetails(array $data): void
@@ -281,6 +333,16 @@ class Store extends Model implements HasMedia
         return $this->getAttribute('type') === self::TYPE_MARKET;
     }
 
+    public function isDraft(): bool
+    {
+        return $this->getAttribute('status') === self::STATUS_DRAFT;
+    }
+
+    public function wasEverLive(): bool
+    {
+        return $this->getAttribute('approved_at') !== null;
+    }
+
     public function isApproved(): bool
     {
         return $this->getAttribute('status') === self::STATUS_APPROVED;
@@ -318,6 +380,11 @@ class Store extends Model implements HasMedia
             $opening['is_today'] => __('store::messages.opens_at', ['time' => $opening['time']]),
             default => __('store::messages.opens_on', ['day' => __('store::messages.day_'.$opening['day']), 'time' => $opening['time']]),
         };
+    }
+
+    public function ratingLabel(): string
+    {
+        return number_format((float) $this->getAttribute('rating_average'), 1, app()->getLocale() === 'tr' ? ',' : '.');
     }
 
     public function deliveryDistrictIds(): array
@@ -452,22 +519,23 @@ class Store extends Model implements HasMedia
         event(new StoreStatusChanged($this));
     }
 
+    private static function counts(): array
+    {
+        return [
+            'products',
+            'orders as waiting_orders_count' => static fn (Builder $orders): Builder => $orders->waiting(),
+            'orders as open_orders_count' => static fn (Builder $orders): Builder => $orders->open(),
+        ];
+    }
+
     private static function details(array $data): array
     {
-        $place = KktcLocations::resolve((int) $data['district_id']);
-
-        if ($place === null) {
-            throw ValidationException::withMessages(['district_id' => [__('kktc::web.village_required')]]);
-        }
-
         return [
+            ...self::place((int) $data['district_id']),
             'name' => trim((string) $data['name']),
             'description' => filled($data['description'] ?? null) ? trim((string) $data['description']) : null,
             'phone' => trim((string) $data['phone']),
             'categories' => array_values($data['categories'] ?? []),
-            'city' => $place['city'],
-            'district_id' => $place['district_id'],
-            'district' => $place['district'],
             'address' => trim((string) $data['address']),
             'delivery_district_ids' => array_values(array_unique(array_map(intval(...), $data['delivery_district_ids']))),
             'minimum_order' => $data['minimum_order'] ?? 0,
@@ -477,6 +545,17 @@ class Store extends Model implements HasMedia
             'accepts_cash' => (bool) ($data['accepts_cash'] ?? false),
             'accepts_card' => (bool) ($data['accepts_card'] ?? false),
         ];
+    }
+
+    private static function place(int $districtId): array
+    {
+        $place = KktcLocations::resolve($districtId);
+
+        if ($place === null) {
+            throw ValidationException::withMessages(['district_id' => [__('kktc::web.village_required')]]);
+        }
+
+        return ['city' => $place['city'], 'district_id' => $place['district_id'], 'district' => $place['district']];
     }
 
     private static function freeSlug(string $name): string

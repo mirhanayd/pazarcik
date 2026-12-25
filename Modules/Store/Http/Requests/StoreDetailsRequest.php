@@ -23,11 +23,9 @@ class StoreDetailsRequest extends FormRequest
 
     public function rules(): array
     {
-        $store = $this->route('store');
-        $type = $store instanceof Store ? (string) $store->getAttribute('type') : $this->string('type')->toString();
+        $type = (string) $this->route('store')->getAttribute('type');
 
         return [
-            'type' => $store instanceof Store ? ['exclude'] : ['required', Rule::in(Store::types())],
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'description' => ['nullable', 'string', 'max:500'],
             'phone' => ['required', 'string', Profile::PHONE_RULE],

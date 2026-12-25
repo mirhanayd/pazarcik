@@ -12,7 +12,7 @@
         @endfor
     </span>
     @if($total > 0)
-        <span class="rating__value">{{ number_format($score, 1) }}</span>
+        <span class="rating__value">{{ number_format($score, 1, app()->getLocale() === 'tr' ? ',' : '.') }}</span>
         @if($showCount)
             <span class="rating__count">({{ $total }})</span>
         @endif

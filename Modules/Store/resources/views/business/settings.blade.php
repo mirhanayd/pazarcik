@@ -1,42 +1,23 @@
-@extends('panel::layouts.panel', ['panelSection' => 'stores'])
+@extends('store::layouts.business', ['businessSection' => 'settings'])
 
 @php
-    $type = (string) $store->getAttribute('type');
-    $action = $store->exists ? route('panel.stores.update', $store) : route('panel.stores.store');
     $hours = is_array(old('hours')) ? \Modules\Store\Support\OpeningHours::fromForm(old('hours')) : $store->hours();
     $chosenCategories = (array) old('categories', $store->getAttribute('categories') ?? []);
     $chosenDistricts = array_map(intval(...), (array) old('delivery_district_ids', $store->deliveryDistrictIds()));
     $chosenDistrict = (int) old('district_id', $store->getAttribute('district_id'));
-    $cover = $store->exists ? $store->coverUrl('wide') : null;
+    $cover = $store->coverUrl('wide');
     $flag = static fn (string $name): bool => old('name') !== null ? (bool) old($name) : (bool) $store->getAttribute($name);
     $plain = static fn (mixed $amount): string => $amount === null ? '' : rtrim(rtrim((string) $amount, '0'), '.');
 @endphp
 
-@section('title', $store->exists ? $store->getAttribute('name') : __('store::messages.join'))
+@section('title', __('store::messages.settings').' · '.$store->getAttribute('name'))
 
-@section('panel_content')
-@if($store->exists)
-    @include('store::merchant.partials.head', ['store' => $store, 'tab' => 'settings'])
-@else
-    <header class="panel-head__text">
-        <h1 class="title-page">{{ __('store::messages.join') }}</h1>
-        <p class="text-muted">{{ __('store::messages.join_hint') }}</p>
-    </header>
+@section('business_content')
+<h1 class="title-page">{{ __('store::messages.settings') }}</h1>
 
-    <nav class="chip-row" aria-label="{{ __('store::messages.store_type') }}">
-        @foreach(\Modules\Store\Models\Store::types() as $option)
-            <a href="{{ route('panel.stores.create', ['type' => $option]) }}" class="pill {{ $type === $option ? 'is-active' : '' }}">{{ __('store::messages.type_'.$option) }}</a>
-        @endforeach
-    </nav>
-@endif
-
-<form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="stack stack--loose" data-submit-once>
+<form method="POST" action="{{ route('business.update', $store) }}" enctype="multipart/form-data" class="stack stack--loose" data-submit-once>
     @csrf
-    @if($store->exists)
-        @method('PUT')
-    @else
-        <input type="hidden" name="type" value="{{ $type }}">
-    @endif
+    @method('PUT')
 
     <section class="card">
         <div class="card__head"><h2 class="card__title">{{ __('store::messages.about_store') }}</h2></div>
@@ -201,15 +182,13 @@
     </section>
 
     <div class="row row--wrap">
-        <button type="submit" class="button button--primary">{{ $store->exists ? __('store::messages.save') : __('store::messages.send_application') }}</button>
+        <button type="submit" class="button button--primary">{{ __('store::messages.save') }}</button>
     </div>
 </form>
 
-@if($store->exists)
-    <form method="POST" action="{{ route('panel.stores.destroy', $store) }}" data-confirm="{{ __('store::messages.close_store_confirm') }}">
-        @csrf
-        @method('DELETE')
-        <button type="submit" class="button button--critical">{{ __('store::messages.close_store') }}</button>
-    </form>
-@endif
+<form method="POST" action="{{ route('business.destroy', $store) }}" data-confirm="{{ __('store::messages.close_store_confirm') }}">
+    @csrf
+    @method('DELETE')
+    <button type="submit" class="button button--critical">{{ __('store::messages.close_store') }}</button>
+</form>
 @endsection

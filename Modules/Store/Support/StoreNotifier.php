@@ -48,7 +48,7 @@ final class StoreNotifier
             (int) $store->getAttribute('user_id'),
             __('store::messages.notify_'.$key.'_title', [], (string) $store->getAttribute('locale')),
             (string) $store->getAttribute('name'),
-            route('panel.stores.index'),
+            route('business.show', $store),
             ['type' => 'store', 'store_id' => (int) $store->getKey()],
         );
     }
@@ -61,7 +61,7 @@ final class StoreNotifier
             (int) $order->store->getAttribute('user_id'),
             __('store::messages.notify_owner_'.$order->status(), [], $locale),
             implode(' · ', [$order->getAttribute('code'), $order->money('total'), $order->placeLabel()]),
-            route('panel.stores.orders.index', $order->store),
+            route('business.orders.index', $order->store),
             ['type' => 'order', 'role' => 'store', 'code' => (string) $order->getAttribute('code'), 'store_id' => (int) $order->store->getKey()],
         );
     }

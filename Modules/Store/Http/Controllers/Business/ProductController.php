@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Store\Http\Controllers\Merchant;
+namespace Modules\Store\Http\Controllers\Business;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
@@ -16,7 +16,7 @@ class ProductController extends Controller
 {
     public function index(Store $store): View
     {
-        return view('store::merchant.products', ['store' => $store, 'menu' => $store->menu()]);
+        return view('store::business.products', ['store' => $store, 'menu' => $store->menu()]);
     }
 
     public function create(Request $request, Store $store): View
@@ -34,7 +34,7 @@ class ProductController extends Controller
         $request->savePhoto($product);
 
         return redirect()
-            ->route('panel.stores.products.index', $store)
+            ->route('business.products.index', $store)
             ->with('success', __('store::messages.product_saved'));
     }
 
@@ -49,7 +49,7 @@ class ProductController extends Controller
         $request->savePhoto($product);
 
         return redirect()
-            ->route('panel.stores.products.index', $store)
+            ->route('business.products.index', $store)
             ->with('success', __('store::messages.product_saved'));
     }
 
@@ -58,7 +58,7 @@ class ProductController extends Controller
         $product->delete();
 
         return redirect()
-            ->route('panel.stores.products.index', $store)
+            ->route('business.products.index', $store)
             ->with('success', __('store::messages.product_removed'));
     }
 
@@ -69,9 +69,17 @@ class ProductController extends Controller
         return back();
     }
 
+    public function stock(Request $request, Store $store, StoreProduct $product): RedirectResponse
+    {
+        $stock = $request->validate(['stock' => ['nullable', 'integer', 'min:0', 'max:999999']])['stock'] ?? null;
+        $product->setStock($stock === null ? null : (int) $stock);
+
+        return back()->with('success', __('store::messages.stock_saved', ['name' => $product->getAttribute('name')]));
+    }
+
     private function form(Store $store, StoreProduct $product): View
     {
-        return view('store::merchant.product-form', [
+        return view('store::business.product-form', [
             'store' => $store,
             'product' => $product,
             'sections' => $store->sections()->get(),

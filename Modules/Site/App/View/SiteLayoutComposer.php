@@ -8,6 +8,7 @@ use Illuminate\View\View;
 use Modules\Category\Models\Category;
 use Modules\Kktc\Support\KktcLocations;
 use Modules\Page\Models\Page;
+use Modules\Store\Models\Store;
 use Modules\Store\Support\Cart;
 use Modules\User\App\Models\User;
 use Throwable;
@@ -38,7 +39,11 @@ final class SiteLayoutComposer
             return null;
         }
 
-        return ['name' => $user->getDisplayName(), ...$user->headerBadgeCounts()];
+        return [
+            'name' => $user->getDisplayName(),
+            'owns_business' => $this->safely(static fn (): bool => Store::isOwner((int) $user->getKey()), false),
+            ...$user->headerBadgeCounts(),
+        ];
     }
 
     private function realtimeSettings(): ?array

@@ -15,7 +15,7 @@ use Modules\Store\Models\Store;
 use Modules\Store\Models\StoreOrder;
 use Modules\Store\Models\StoreProduct;
 
-class MerchantController extends Controller
+class BusinessController extends Controller
 {
     public function stores(Request $request): JsonResponse
     {
@@ -23,7 +23,7 @@ class MerchantController extends Controller
             'data' => Store::ownedByUser((int) $request->user()->getKey())
                 ->map(fn (Store $store): array => $this->storePayload($request, $store))
                 ->all(),
-            'panel_url' => route('panel.stores.index'),
+            'panel_url' => route('business.index'),
         ]);
     }
 

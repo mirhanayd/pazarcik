@@ -67,7 +67,7 @@
             <h2 class="promo-banner__title">{{ __('store::messages.join_title_'.$type) }}</h2>
             <p class="promo-banner__text">{{ __('store::messages.join_text') }}</p>
             <div class="row row--wrap">
-                <a href="{{ route('panel.stores.create', ['type' => $type]) }}" class="button button--secondary">{{ __('store::messages.join') }}</a>
+                <a href="{{ route('business.register', ['type' => $type]) }}" class="button button--secondary">{{ __('store::messages.open_account_'.$type) }}</a>
             </div>
         </section>
     </div>

@@ -44,10 +44,16 @@ trait CreatesStores
 
     protected function openStore(?User $owner = null, array $changes = []): Store
     {
-        $store = Store::apply((int) ($owner ?? User::factory()->create())->getKey(), $this->storeDetails($changes));
+        $store = $this->draftStore($owner, $changes);
+        $store->updateDetails($this->storeDetails($changes));
         $store->approve();
 
         return $store->refresh();
+    }
+
+    protected function draftStore(?User $owner = null, array $changes = []): Store
+    {
+        return Store::open((int) ($owner ?? User::factory()->create())->getKey(), $this->storeDetails($changes));
     }
 
     protected function product(Store $store, array $changes = []): StoreProduct

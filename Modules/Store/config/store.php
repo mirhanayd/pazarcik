@@ -19,6 +19,8 @@ return [
 
     'max_choices' => 25,
 
+    'low_stock' => 5,
+
     'preparation_minutes' => [15, 20, 30, 45, 60, 90],
 
     'categories' => [

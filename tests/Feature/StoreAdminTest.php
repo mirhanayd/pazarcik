@@ -39,7 +39,7 @@ class StoreAdminTest extends TestCase
     public function an_admin_approves_and_suspends_a_business(): void
     {
         $owner = User::factory()->create();
-        $store = Store::apply((int) $owner->getKey(), $this->storeDetails());
+        $store = $this->draftStore($owner);
 
         $this->get('/admin/stores')->assertOk()->assertSee('Girne Kebap Evi');
         Livewire::test(ListStores::class)->assertCanSeeTableRecords([$store]);

@@ -54,6 +54,18 @@ export const navigationDrawer = defineBehavior<HTMLElement>({
     },
 });
 
+export const panelNavigation = defineBehavior<HTMLElement>({
+    name: 'panel-navigation',
+    selector: '.panel-nav',
+    mount(nav) {
+        const active = query<HTMLElement>('.is-active', HTMLElement, nav);
+
+        if (active !== null) {
+            nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+        }
+    },
+});
+
 export const disclosureGroup = defineBehavior<HTMLElement>({
     name: 'disclosure-group',
     selector: '[data-disclosure-group]',
